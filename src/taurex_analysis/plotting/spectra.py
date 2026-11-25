@@ -1,10 +1,20 @@
+"""Draw planetary/stellar surface spectra and eclipse-depth predictions."""
 from pathlib import Path
 import numpy as np
 from .common import plt
 from .bandpasses import plot_bandpass_background, create_norm_reponse_and_center_wl
 
 def plot_surface_seds(wavelength, planet_quantiles, stellar_flux, output, note=''):
-    """Compare hemispheric surface fluxes; stellar spectrum is held fixed."""
+    """Save a figure comparing planetary and fixed stellar surface fluxes.
+    
+    Args:
+        wavelength: Wavelength grid in microns.
+        planet_quantiles: (3, N) surface-flux array ordered p16, median, p84.
+        stellar_flux: Fixed (N,) stellar surface flux on the same grid.
+        output: Destination figure path.
+        note: Optional figure-wide annotation, for example a smoke-test label.
+    
+    Both flux inputs use W m^-2 micron^-1. The figure is closed after saving."""
     fig, ax = plt.subplots(figsize=(8, 4), layout='constrained')
     ax.fill_between(wavelength, planet_quantiles[0], planet_quantiles[2],
                     color='tab:blue', alpha=.3, label='Planet: 68% credible interval')
@@ -22,7 +32,22 @@ def plot_surface_seds(wavelength, planet_quantiles, stellar_flux, output, note='
 
 def plot_eclipse_sed(wl, sed_q, rows, band_names, band_meas_q, output, inputs=None,
                      model_responses=None, note='', bandpass_colors=None):
-    """Plot eclipse ratios and normalized responses on separate vertical scales."""
+    """Save infrared and visible panels of eclipse depths and bandpasses.
+    
+    Args:
+        wl: Continuous wavelength grid in microns.
+        sed_q: (3, N) eclipse-depth percentiles in ppm: p16, median, p84.
+        rows: Measurement dictionaries with band, wavelength_um, depth_ppm and sigma_ppm.
+        band_names: Ordered band IDs matching columns of band_meas_q.
+        band_meas_q: (3, B) model band-depth percentiles in ppm (despite its name).
+        output: Destination figure path.
+        inputs: Optional directory for loading responses when no mapping is supplied.
+        model_responses: Optional mapping of band IDs to wavelength/response arrays.
+        note: Optional figure-wide annotation.
+        bandpass_colors: Optional resolved band-to-color mapping.
+    
+    Fitted bands appear in the upper panel; additional prediction bands appear
+    in the visible panel. Saves and closes the figure."""
     fig, axes = plt.subplots(2, 1, figsize=(10, 9), layout='constrained')
     # Define the bandpass responses functions for plotting.
     responses, centers = create_norm_reponse_and_center_wl(band_names, model_responses, inputs)

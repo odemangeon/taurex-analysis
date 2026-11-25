@@ -9,7 +9,7 @@
 | `models` | Blackbody and atmospheric TauREx forward models, TP/emission components, chemistry adapters |
 | `retrieval` | Sampler-independent likelihood/prior problem, sampler adapters, run orchestration |
 | `results` | Versioned output, provenance verification, legacy-result loading |
-| `postprocess` | Weighted statistics, saved-posterior predictions, optical/predictive/Tint analyses |
+| `postprocess` | Weighted statistics, saved-posterior predictions, optical/predictive analyses |
 | `plotting` | Figures from computed arrays and summaries |
 | `compat` | Historical command arguments and HD149026b defaults |
 

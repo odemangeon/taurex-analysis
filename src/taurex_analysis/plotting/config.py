@@ -1,9 +1,16 @@
-"""Presentation settings and consistent band-color resolution."""
+"""Validate plotting configuration and resolve consistent bandpass colors."""
 from matplotlib.colors import is_color_like
 from .common import plt
 
 
 def validate(config):
+    """Validate presentation settings and return the supplied configuration.
+    
+    Args:
+        config: Dictionary containing an optional bandpass_colors name-to-color mapping.
+    
+    Raises:
+        ValueError: Unknown settings or invalid Matplotlib colors are supplied."""
     if not isinstance(config, dict) or set(config) - {'bandpass_colors'}:
         raise ValueError('Plot config accepts only bandpass_colors')
     colors = config.get('bandpass_colors', {})
@@ -16,6 +23,14 @@ def validate(config):
 
 
 def resolve_colors(bands, rows=(), config=None):
+    """Return a band-name-to-color mapping with deterministic fallback colors.
+    
+    Args:
+        bands: Ordered band IDs to color.
+        rows: Measurement dictionaries providing band, group and optional parent_response.
+        config: Optional plotting configuration with bandpass_colors overrides.
+    
+    Exact IDs override groups, then parent responses, then the default palette."""
     mapping = validate(config or {}).get('bandpass_colors', {})
     rows = {r['band']: r for r in rows}
     result = {}

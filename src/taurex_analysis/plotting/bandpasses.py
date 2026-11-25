@@ -1,14 +1,20 @@
-"""Render instrument bandpases/throughputs"""
+"""Normalize filter responses and draw labeled bandpass backgrounds."""
 from pathlib import Path
 import numpy as np
 
 def plot_bandpass_background(ax, responses, names, colors, *, labels=True):
-    """
-    ax: is the existing spectrum or brightness-temperature axis.
-    responses: maps each filter name to its wavelength and response arrays.
-    names: selects which filters to draw on that panel.
-    colors: controls their appearance.
-    """
+    """Draw response curves, shading and optional names on a secondary y axis.
+    
+    Args:
+        ax: Main Matplotlib axis behind whose data the responses should appear.
+        responses: Band names mapped to (wavelength_um, normalized_response) arrays.
+        names: Ordered subset of bands to draw on this panel.
+        colors: Colors in the same order as names.
+        labels: Show names when true and at most ten bands are drawn.
+    
+    Returns:
+        The created secondary axis. Label positions are response-weighted mean
+        wavelengths for display only, not band-integration coordinates."""
     response_ax = ax.twinx()
     response_ax.set_zorder(0)
     ax.set_zorder(1)
@@ -31,6 +37,17 @@ def plot_bandpass_background(ax, responses, names, colors, *, labels=True):
 
 def create_norm_reponse_and_center_wl(band_names, model_responses, inputs):
     # Define the bandpass responses functions for plotting.
+    """Return normalized response curves and response-weighted wavelength centers.
+    
+    Args:
+        band_names: Ordered filter or spectral-bin names.
+        model_responses: Mapping to (wavelength_um, response) arrays, or None.
+        inputs: Input directory containing filters/<name>.csv; used only when
+            model_responses is None.
+    
+    Returns:
+        Two dictionaries keyed by band name: (wavelength, normalized response)
+        pairs and display centers in microns. Input arrays are not modified."""
     responses = {}
     centers = {}
     for name in band_names:

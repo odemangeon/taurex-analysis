@@ -1,9 +1,28 @@
-"""Render temperatures already computed by post-processing."""
+"""Draw continuous and band-integrated brightness temperatures from saved arrays."""
 import numpy as np
 from .common import plt
 from .bandpasses import plot_bandpass_background, create_norm_reponse_and_center_wl
 
 def plot_brightness(wl, sed_q, band_meas_q, band_meas_names, band_predict_q, band_predict_names, output, inputs=None, model_responses=None, note='', bandpass_colors=None):
+    """Save brightness-temperature spectra, measurements and band predictions.
+    
+    Args:
+        wl: Continuous wavelength grid in microns.
+        sed_q: (3, N) brightness-temperature percentiles in kelvin, ordered
+            p16, median, p84; these are temperatures despite the argument name.
+        band_meas_q: (M, 4) rows containing wavelength_um and temperatures at
+            measured depth minus sigma, central depth, and depth plus sigma.
+        band_meas_names: List of band IDs matching measurement rows.
+        band_predict_q: (3, B) model band-temperature percentiles in kelvin.
+        band_predict_names: NumPy array of band IDs matching prediction columns.
+        output: Destination figure path.
+        inputs: Optional directory used to load responses if model_responses is None.
+        model_responses: Optional mapping of band IDs to wavelength/response arrays.
+        note: Optional figure-wide annotation.
+        bandpass_colors: Optional resolved band-to-color mapping.
+    
+    Uses precomputed temperatures; no Planck inversion or model evaluation is
+    performed. Saves and closes the figure."""
     fig, axes=plt.subplots(2,1,figsize=(10,9),layout='constrained')
     # Define the bandpass responses functions for plotting.
     responses, centers = create_norm_reponse_and_center_wl(band_predict_names, model_responses, inputs)

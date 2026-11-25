@@ -7,7 +7,7 @@ from pathlib import Path
 def main(argv=None):
     import sys
     argv = list(sys.argv[1:] if argv is None else argv)
-    dispatch = {'predictive': 'predictive_cli', 'compare-optical': 'optical_cli', 'compare-tint': 'tint_cli'}
+    dispatch = {'predictive': 'predictive_cli', 'compare-optical': 'optical_cli'}
     if argv and argv[0] in dispatch:
         from importlib import import_module
         return import_module('taurex_analysis.postprocess.'+dispatch[argv[0]]).main(argv[1:])

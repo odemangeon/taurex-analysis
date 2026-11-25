@@ -1,10 +1,24 @@
+"""Compare thermal optical predictions and conditional geometric-albedo constraints."""
 import numpy as np
 from .common import plt
 BANDS=('CHEOPS','TESS')
 COLORS=('#0072B2','#D55E00','#009E73')
 
 def plot_comparison(predictions, observations, results, models, output, *, thermal_only=False, paper=False):
-    """Render identical scientific content with detailed or publication labels."""
+    """Save optical thermal-depth and optional conditional-albedo comparison figures.
+    
+    Args:
+        predictions: Mapping (model_label, band) to depth percentiles in ppm;
+            entries contain p16, median, p84 and optionally p0.15, p99.85.
+        observations: Optical constraint dictionaries from the constraint reader.
+        results: Computed conditional-albedo constraint dictionaries.
+        models: Ordered (results_directory, label) pairs determining plot order.
+        output: Directory in which to write figures.
+        thermal_only: Omit albedo panels and show thermal predictions only.
+        paper: Use publication-oriented labels instead of detailed labels.
+    
+    Figures are closed after saving. Albedo constraints are supplied, not inferred
+    by this rendering function."""
     count = len(models)
     colors = [COLORS[i] if i < len(COLORS) else plt.get_cmap('tab20')((i-3) % 20)
               for i in range(count)]

@@ -1,10 +1,23 @@
+"""Draw atmospheric contribution functions and temperature-pressure profiles."""
 import numpy as np
 from .common import plt
 
 def plot_contribution_functions_and_tp(pressure, contributions, bands, temperature,
                                        output, tp_quantiles=None, initial=False,
                                        smoke=False):
-    """Compare flux-origin pressures and temperatures on one shared pressure axis."""
+    """Save contribution functions and temperature profiles on a shared pressure axis.
+    
+    Args:
+        pressure: (L,) layer pressures in bar.
+        contributions: (L, B) band flux fractions per dex in pressure.
+        bands: Names matching contribution columns.
+        temperature: (L,) temperature profile in kelvin at the evaluated model.
+        output: Destination figure path.
+        tp_quantiles: Optional (3, L) posterior temperatures: p16, median, p84.
+        initial: Label the evaluated profile as an initial, unretrieved model.
+        smoke: Add a software-smoke-test annotation.
+    
+    Saves and closes the figure."""
     fig, (cf_ax, tp_ax) = plt.subplots(1, 2, sharey=True, figsize=(11, 6),
                                      layout='constrained')
     for i, band in enumerate(bands):

@@ -1,9 +1,21 @@
+"""Render saved prior/posterior predictive distributions and export their intervals."""
 import json
 import csv
 import numpy as np
 from taurex_analysis.postprocess.bands import band_quantiles, COLUMNS
 
 def plot(output, bins=60, log_depth=False):
+    """Plot saved prior/posterior thermal-depth distributions and write interval CSV.
+    
+    Args:
+        output: Path object for the directory holding predictive_samples.npz and
+            predictive_provenance.json; figures and intervals are also written here.
+        bins: Number of histogram bins.
+        log_depth: Use a logarithmic depth axis; all plotted depths must be positive.
+    
+    Posterior weights are retained. Distributions and intervals are conditional
+    on valid evaluations. Densities remain per ppm even on a logarithmic axis.
+    Writes PNG/PDF figures and predictive_intervals.csv, then closes the figure."""
     from .common import plt
     report = json.loads((output / 'predictive_provenance.json').read_text())
     with np.load(output / 'predictive_samples.npz') as saved:

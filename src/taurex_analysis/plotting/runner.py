@@ -1,4 +1,4 @@
-"""Figures use only saved arrays: no TauREx, chemistry or opacity access."""
+"""Generate the standard figure set from saved analysis arrays without model evaluation."""
 import json
 from pathlib import Path
 import numpy as np
@@ -9,6 +9,16 @@ from .atmosphere import plot_contribution_functions_and_tp
 
 
 def plot(source, output=None, config=None):
+    """Generate and save the standard figures from a completed analysis.
+    
+    Args:
+        source: Directory containing analysis.json and posterior_predictions.npz.
+        output: Destination directory; defaults to source/figures.
+        config: Optional plotting configuration with bandpass color overrides.
+    
+    Returns:
+        The figure output directory. Existing figures may be overwritten; scientific
+        input products are only read. No retrieval or forward model is run."""
     from .config import validate, resolve_colors
     config = validate({} if config is None else config)
     source=Path(source)
