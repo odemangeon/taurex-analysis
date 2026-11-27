@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "planet": "HD149026b",
+  "inputs": "../inputs",
+  "selection": [
+    "IRAC",
+    "IRS16"
+  ],
+  "seed": 149026,
+  "model": {
+    "family": "blackbody"
+  },
+  "priors": {
+    "T_day": {
+      "type": "uniform",
+      "bounds": [
+        500,
+        4000
+      ]
+    },
+    "radius_ratio": {
+      "type": "gaussian",
+      "mean": 0.0518,
+      "sigma": 0.0006
+    }
+  },
+  "sampler": {
+    "backend": "nestle",
+    "settings": {
+      "nlive": 600,
+      "tol": 0.1,
+      "method": "multi"
+    }
+  },
+  "filters_path": "../../../resources/filters/responses-ba0a74ab22aaad5d"
+}

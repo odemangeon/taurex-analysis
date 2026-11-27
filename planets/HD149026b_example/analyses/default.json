@@ -1,0 +1,12 @@
+{
+  "bands": [
+    "CHEOPS",
+    "TESS"
+  ],
+  "posterior_draws": 0,
+  "wavelength_um": [
+    0.3,
+    25,
+    2000
+  ]
+}

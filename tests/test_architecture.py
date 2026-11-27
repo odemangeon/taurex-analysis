@@ -67,12 +67,10 @@ def test_nestle_adapter_retains_seed_settings_and_evidence():
 def test_another_planet_uses_explicit_inputs(tmp_path):
     config=load(EXPERIMENT)
     inputs=tmp_path/'other_inputs';shutil.copytree(config['inputs'],inputs)
-    system=json.loads((inputs/'system.json').read_text());system['radius_ratio_mean']=.1
-    (inputs/'system.json').write_text(json.dumps(system))
-    manifest=json.loads((inputs/'manifest.json').read_text());manifest['system']=system
-    (inputs/'manifest.json').write_text(json.dumps(manifest))
     original=build(config).model.band_depth('IRAC2')
     config['inputs']=str(inputs);config['measurements']=str(inputs/'measurements.csv')
+    config['priors'].pop('radius_ratio')
+    config['model']['fixed']={'radius_ratio': .1}
     other=build(config).model
     assert other.band_depth('IRAC2')==pytest.approx(original*(.1/.0518)**2)
 

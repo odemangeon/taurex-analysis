@@ -7,10 +7,13 @@ theme:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - A new planet from scratch: new-planet.md
+  - Plot configuration: plotting.md
   - Configuration: configuration.md
   - Temperature profiles and parameters: parameters.md
   - Filter library: filters.md
   - Input stellar spectrum: stellar-spectrum.md
+  - Prepare a stellar spectrum: prepare-stellar.md
   - External opacity data: external-data.md
   - Results and provenance: results.md
   - Comparisons: comparisons.md

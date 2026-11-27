@@ -1,0 +1,6 @@
+band,wavelength_um,depth_ppm,sigma_ppm,enabled,reference,group
+IRAC1,3.6,400,30,true,Stevenson+2012,IRAC
+IRAC2,4.5,340,60,true,Stevenson+2012,IRAC
+IRAC3,5.8,440,100,true,Stevenson+2012,IRAC
+IRAC4,8.0,520,60,true,Stevenson+2012,IRAC
+IRS16,16.0,850,320,true,Stevenson+2012,IRS

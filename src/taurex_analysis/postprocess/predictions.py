@@ -57,10 +57,17 @@ def process(source, output, options=None):
     tb_q = quantiles(brightness_temperature(wl,np.array(fluxes)),draw_weights)
     band_tb_q = quantiles(np.array(band_temperatures),draw_weights)
     # Measurement inversion belongs to analysis, not plotting.
+    if 'radius_ratio' in saved['names']:
+        column = list(saved['names']).index('radius_ratio')
+        measurement_radius = float(quantiles(samples[weights > 0, column], weights[weights > 0])[1])
+        radius_source = 'posterior_median'
+    else:
+        measurement_radius = float(config['model']['fixed']['radius_ratio'])
+        radius_source = 'fixed'
     measurement_tb = []
     for row in rows:
         values = [row['depth_ppm']-row['sigma_ppm'],row['depth_ppm'],row['depth_ppm']+row['sigma_ppm']]
-        measurement_tb.append([row['wavelength_um'], *[band_brightness_temperature(d*1e-6,model.system['radius_ratio_mean'],model.filters[row['band']]) for d in values]])
+        measurement_tb.append([row['wavelength_um'], *[band_brightness_temperature(d*1e-6,measurement_radius,model.filters[row['band']]) for d in values]])
     products = dict(wavelength_um=wl, flux_quantiles=flux_q, sed_quantiles=sed_q,
         band_quantiles=band_q, tb_quantiles=tb_q, band_tb_quantiles=band_tb_q,
         bands=bands, star_surface_flux=model.stellar_flux(wl), measurement_tb=measurement_tb,
@@ -114,6 +121,8 @@ def process(source, output, options=None):
     write_json(output/'summary.json',summary)
     write_json(output/'analysis.json',dict(schema_version=1,source=str(Path(source).resolve()),options=options,
         model_family=config['model']['family'],
+        measurement_brightness_radius_ratio=dict(value=measurement_radius, source=radius_source,
+            uncertainty='depth only; radius-ratio uncertainty is not propagated'),
         rows=[{key: value for key, value in row.items() if key != 'enabled'} for row in rows],
         system=model.system,smoke=config.get('smoke',False)))
     write_json(output/'provenance.json',dict(source=hashes(Path(source)/name for name in ('posterior.npz','provenance.json')),

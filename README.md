@@ -8,6 +8,11 @@ The reusable code is in `src/taurex_analysis`. Planet inputs and experiment JSON
 files are separate from model implementations. Sampling, posterior prediction,
 and plotting are independently runnable stages.
 
+Start with the [installation and runnable example](docs/getting-started.md), or
+follow [a new planet from scratch](docs/new-planet.md). Independent preparation
+commands are `prepare-stellar INPUTS` and
+`prepare-filters INPUTS --library BUNDLE --bands BAND ...`.
+
 For input setup, see [filter library](docs/filters.md),
 [input stellar spectrum](docs/stellar-spectrum.md), and
 [external opacity data](docs/external-data.md).
@@ -108,11 +113,10 @@ Experiment JSON contains:
 Paths are resolved relative to the experiment JSON, not the current directory.
 The saved `experiment.json` contains the resolved configuration. Blackbody
 `model.fixed` can set fixed values through model parameter names. Atmospheric
-fixed parameters are supplied in the component settings. If atmospheric
-`model.settings.planet` is absent, `system.json` must supply a `planet` object
-with the TauREx planetary mass/radius parameters.
+fixed parameters are supplied in the component settings. Atmospheric
+`model.settings.planet` must explicitly supply the TauREx planetary mass/radius parameters.
 
-For another planet, add an inputs directory containing `system.json`, a
+For another planet, add an inputs directory containing `stellar.json`, a
 measurement catalog, `stellar_spectrum.npz`, bin definitions and `manifest.json`;
 then create experiment JSON files pointing to it and to a shared `filters_path`. No shared Python code needs
 planet-name edits. Stellar flux units are W m⁻² µm⁻¹, measurement depths/errors
@@ -154,10 +158,9 @@ verified and reused, never overwritten by publication. The publisher excludes
 bin definitions and stellar/planet inputs. For old input layouts, omitting
 `filters_path` still uses `inputs/filters/`.
 
-Preparation can download missing source files. The existing PHOENIX downloader
-still supports only its previously validated 6000–6200 K, logg 4.0–4.5,
-[M/H]=+0.3 grid. For other stellar parameters, supply an appropriately prepared
-stellar spectrum and manifest or extend and validate that preparation code.
+Preparation can download missing source files. The PHOENIX preparation automatically selects surrounding temperature, gravity
+and metallicity grid points. See [stellar preparation](docs/prepare-stellar.md)
+for available-grid checks, interpolation, caching and validation.
 NIRCam preparation takes the complete observation-specific literature catalog
 explicitly; it never derives bin boundaries from a selected measurement subset.
 

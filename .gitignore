@@ -14,7 +14,8 @@ site/
 venv/
 
 # Generated files — adapt these names to your project
-planets/
+planets/*
+!planets/HD149026b_example/
 HD149026b/
 runs/
 analyses/
@@ -27,3 +28,7 @@ data-paths.local.json
 *.h5
 *.hdf5
 *.cia
+
+# Keep the worked example analysis settings despite the generated analyses rule.
+!planets/HD149026b_example/analyses/
+!planets/HD149026b_example/analyses/default.json

@@ -2,7 +2,7 @@
 
 Atmospheric retrievals require molecular cross-sections and collision-induced
 absorption (CIA) tables. These large datasets are stored outside the repository.
-Blackbody runs do not require opacity data.
+*Note: Blackbody runs do not require any opacity data.*
 
 ## Obtain compatible tables
 

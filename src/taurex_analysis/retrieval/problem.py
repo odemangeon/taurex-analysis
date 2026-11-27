@@ -56,4 +56,7 @@ def build(config, rows=None):
     else:
         from taurex_analysis.models.atmosphere import AtmosphericPhotometry
         model = AtmosphericPhotometry(rows, spec['settings'], config['inputs'], stride=config.get('opacity_stride', 1), filters_path=config.get('filters_path'))
+    from taurex_analysis.config import radius_ratio_value
+    photometry = model.photometry if spec['family'] == 'atmosphere' else model
+    photometry.radius_ratio = radius_ratio_value(config)
     return RetrievalProblem(model, rows, config['priors'])

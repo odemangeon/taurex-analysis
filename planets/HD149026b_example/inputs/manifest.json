@@ -1,0 +1,72 @@
+{
+  "files": {
+    "phoenix/phoenixp03_6000.fits": {
+      "url": "https://ssb.stsci.edu/trds/grid/phoenix/phoenixp03/phoenixp03_6000.fits",
+      "sha256": "03eb4ebd4ecfd036c3eda6c4788cd60f886d0e57de32519981168315134bdb10"
+    },
+    "phoenix/phoenixp03_6200.fits": {
+      "url": "https://ssb.stsci.edu/trds/grid/phoenix/phoenixp03/phoenixp03_6200.fits",
+      "sha256": "53f61e80f0baa16ff0d29cce38474b1916aeec9e5de6e1ec5b961d9a90c41aa4"
+    }
+  },
+  "filters": {
+    "IRAC1": {
+      "id": "Spitzer/IRAC.ch1.080924.subarray",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "IRAC2": {
+      "id": "Spitzer/IRAC.ch2.080924.subarray",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "IRAC3": {
+      "id": "Spitzer/IRAC.ch3.080924.subarray",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "IRAC4": {
+      "id": "Spitzer/IRAC.ch4.080924.subarray",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "IRS16": {
+      "id": "Spitzer/IRS.Blue.PeakUp.2V",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "CHEOPS": {
+      "id": "ESA/CHEOPS.band",
+      "detector_type": 1,
+      "weighting": "photon"
+    },
+    "TESS": {
+      "id": "NASA/TESS.v2.0",
+      "detector_type": 1,
+      "weighting": "photon"
+    }
+  },
+  "phoenix_interpolation": {
+    "temperature_bracket_K": [
+      6000,
+      6200
+    ],
+    "logg_bracket": [
+      4.0,
+      4.5
+    ],
+    "metallicity_dex": 0.3,
+    "bolometric_ratios": {
+      "phoenixp03_6000.fits:g40": 0.9657909310958243,
+      "phoenixp03_6000.fits:g45": 0.9669464929583651,
+      "phoenixp03_6200.fits:g40": 0.9429609577322586,
+      "phoenixp03_6200.fits:g45": 0.9705890612925083
+    }
+  },
+  "stellar": {
+    "stellar_teff_K": 6162.0,
+    "stellar_logg_cgs": 4.37,
+    "stellar_metallicity_dex": 0.36,
+    "stellar_source": "Torres et al. 2008 values via NASA Exoplanet Archive: https://exoplanetarchive.ipac.caltech.edu/overview/HD%20149026"
+  }
+}

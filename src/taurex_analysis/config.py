@@ -35,8 +35,7 @@ def resolve(config, base):
         settings['opacity_paths'] = [absolute(p) for p in settings['opacity_paths']]
         settings['cia_path'] = absolute(settings['cia_path'])
         if 'planet' not in settings:
-            system = json.loads((Path(config['inputs'])/'system.json').read_text())
-            settings['planet'] = system['planet']
+            raise ValueError('Atmospheric models require model.settings.planet')
         settings['fit'] = {name: prior.get('bounds', [.001, 1.]) for name, prior in config['priors'].items()}
     if not config.get('priors'):
         raise ValueError('At least one fitted parameter is required')
@@ -50,9 +49,31 @@ def resolve(config, base):
                 raise ValueError(f'Invalid Gaussian prior: {name}')
         else:
             raise ValueError(f'Unsupported prior: {prior}')
+    radius_ratio_value(config)
     sampler = config.setdefault('sampler', {'backend': 'nestle', 'settings': {}})
     settings = sampler.setdefault('settings', {})
     if int(settings.get('nlive', 600)) < 20 or settings.get('tol', .1) <= 0:
         raise ValueError('Require nlive >=20 and tol >0')
     config.setdefault('seed', 0)
     return config
+
+
+def radius_ratio_value(config):
+    """Return the fixed ratio or prior center used to initialize the model.
+
+    Exactly one radius_ratio prior or model.fixed value is required. Gaussian
+    priors initialize at their mean and uniform priors at their midpoint.
+    """
+    prior = config.get('priors', {}).get('radius_ratio')
+    fixed = config['model'].get('fixed', {})
+    if prior is not None and 'radius_ratio' in fixed:
+        raise ValueError('radius_ratio must be either free in priors or fixed in model.fixed, not both')
+    if prior is not None:
+        value = prior['mean'] if prior['type'] == 'gaussian' else sum(prior['bounds']) / 2
+    elif 'radius_ratio' in fixed:
+        value = fixed['radius_ratio']
+    else:
+        raise ValueError('Specify priors.radius_ratio or model.fixed.radius_ratio in the experiment')
+    if not np.isfinite(value) or value <= 0:
+        raise ValueError('radius_ratio must have a positive finite fixed value or prior center')
+    return float(value)

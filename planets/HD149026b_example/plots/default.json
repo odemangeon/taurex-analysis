@@ -1,0 +1,13 @@
+{
+  "bandpass_colors": {
+    "IRAC1": "#0072B2",
+    "IRAC2": "#E69F00",
+    "IRAC3": "#009E73",
+    "IRAC4": "#D55E00",
+    "IRS16": "#CC79A7",
+    "CHEOPS": "tab:purple",
+    "TESS": "tab:orange",
+    "NIRCAM-F322W2": "#56B4E9",
+    "NIRCAM-F444W": "#009E73"
+  }
+}

@@ -33,6 +33,8 @@ def legacy_config(source, provenance, summary):
         config['sampler']['settings'] = dict(nlive=args.get('nlive',600), tol=args.get('tol',.1), method='multi')
     config['priors'] = {name: (dict(type='gaussian', mean=system['radius_ratio_mean'], sigma=system['radius_ratio_sigma'])
         if name == 'radius_ratio' else dict(type='uniform', bounds=value)) for name,value in bounds.items()}
+    if 'radius_ratio' not in config['priors']:
+        config['model'].setdefault('fixed', {})['radius_ratio'] = system['radius_ratio_mean']
     config['smoke'] = bool(args.get('smoke',False)) or (source/'NOT_SCIENTIFIC_RESULTS.txt').exists()
     return resolve(config, source.parent)
 

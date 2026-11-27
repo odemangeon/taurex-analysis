@@ -37,6 +37,8 @@ def main(folder, argv=None):
         if not args.fix_radius: bounds['radius_ratio']=[.04,.07]
         config['model']=dict(family='blackbody');nlive,tol=600,.1
     config['priors']={name:dict(type='gaussian',mean=system['radius_ratio_mean'],sigma=system['radius_ratio_sigma']) if name=='radius_ratio' else dict(type='uniform',bounds=value) for name,value in bounds.items()}
+    if 'radius_ratio' not in config['priors']:
+        config['model'].setdefault('fixed', {})['radius_ratio'] = system['radius_ratio_mean']
     config['sampler']=dict(backend='nestle',settings=dict(nlive=args.nlive if args.nlive is not None else nlive,tol=args.tol if args.tol is not None else tol,method='multi'))
     if args.smoke:
         config['smoke']=True;config['sampler']['settings'].update(nlive=20,tol=2.)

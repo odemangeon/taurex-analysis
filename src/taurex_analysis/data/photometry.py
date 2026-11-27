@@ -8,13 +8,15 @@ from .filter_library import response_directory, validate
 class PhotometryContext:
     def __init__(self, rows, inputs, filters_path=None):
         self.inputs = Path(inputs)
-        self.system = json.loads((self.inputs / 'system.json').read_text())
-        self.radius_ratio = self.system['radius_ratio_mean']
+        from .stellar_inputs import read_metadata
+        self.system, metadata_key = read_metadata(self.inputs)
+        # Radius is supplied by the experiment; legacy direct callers retain their default.
+        self.radius_ratio = self.system.get('radius_ratio_mean', float('nan')) if metadata_key == 'system' else float('nan')
         self.rows = rows
         self.grid = 1e4 / np.array([r['wavelength_um'] for r in rows])
         manifest = json.loads((self.inputs / 'manifest.json').read_text())
-        if manifest['system'] != self.system:
-            raise ValueError('system.json changed: rerun inputs/prepare.py to rebuild PHOENIX')
+        if manifest[metadata_key] != self.system:
+            raise ValueError('Stellar metadata changed: prepare a matching spectrum and manifest')
         star = np.load(self.inputs / 'stellar_spectrum.npz')
         self.star_wl = star['wavelength_um']
         self.star_flux = star['surface_flux_W_m2_um']

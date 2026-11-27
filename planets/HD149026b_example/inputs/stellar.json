@@ -1,0 +1,6 @@
+{
+  "stellar_teff_K": 6162.0,
+  "stellar_logg_cgs": 4.37,
+  "stellar_metallicity_dex": 0.36,
+  "stellar_source": "Torres et al. 2008 values via NASA Exoplanet Archive: https://exoplanetarchive.ipac.caltech.edu/overview/HD%20149026"
+}

@@ -1,11 +1,7 @@
 # Filter library
 
-A filter library is a reusable bundle of instrument responses. The reference
-bundle is `resources/filters/responses-ba0a74ab22aaad5d/`. Its nine responses
-cover Spitzer IRAC/IRS, CHEOPS, TESS and two NIRCam grism parent bands. See the
-[bundle catalog and attribution](filter-catalog.md) for contents, sources and
-preparation assumptions. The catalog's canonical source is
-`resources/filters/ATTRIBUTION.md`.
+A filter library is a reusable bundle of instrument responses. The current reference filter library is `resources/filters/responses-ba0a74ab22aaad5d/`. Its content, sources and preparation assumptions is described in
+[bundle catalog and attribution](filter-catalog.md) along with the other filter libraries available.
 
 An experiment selects one bundle with `filters_path`, relative to the experiment
 JSON (or an absolute path, with `~` supported). The planet's `inputs/manifest.json`
@@ -90,7 +86,7 @@ The minimal complete `/tmp/wircam-inputs/manifest.json` is:
 
 Here `id` is your source identifier; use a more specific provider identifier
 when available. The example assumes you have established photon counting.
-Neither `system.json` nor a stellar spectrum is required to publish filters.
+Neither `stellar.json` nor a stellar spectrum is required to publish filters.
 
 Compute SHA256 hashes with:
 
@@ -180,8 +176,10 @@ to `resources/filters/ATTRIBUTION.md`; retain old versions used by saved runs.
 
 ### 5. Connect the planet and experiment
 
-Merge the staging `filters` entries into the planet's `inputs/manifest.json`.
-Preserve its existing `system`, stellar metadata and any spectral-bin settings.
+Use `prepare-filters INPUTS --library BUNDLE --bands WIRCAM-CH4off` to
+register the response in the planet manifest (see [new-planet setup](new-planet.md)).
+Alternatively, merge the staging `filters` entries into the planet's `inputs/manifest.json`.
+Preserve its existing `stellar` metadata and any spectral-bin settings.
 Every declared response must exist in the chosen bundle, with exactly matching
 metadata. Publication does not update this planet manifest automatically.
 

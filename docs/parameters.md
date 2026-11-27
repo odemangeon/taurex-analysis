@@ -75,7 +75,7 @@ not the `blackbody` model family. Other isothermal parameterizations are rejecte
 The independent parameters are `T_day` (kelvin) and `radius_ratio`
 (dimensionless). Use `model.fixed` to set explicit fixed values and omit those
 names from `priors`. Without explicit values, the initial temperature is 1800 K
-and the radius ratio is read from `system.json`.
+and the radius ratio is set by its experiment prior or `model.fixed.radius_ratio`.
 
 ## Chemistry and radius
 

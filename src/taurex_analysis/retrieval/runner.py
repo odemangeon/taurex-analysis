@@ -8,7 +8,8 @@ from .samplers import sample
 
 def physical_paths(config, model):
     inputs = Path(config['inputs'])
-    paths = [inputs/name for name in ('system.json', 'manifest.json', 'stellar_spectrum.npz')]
+    from taurex_analysis.data.stellar_inputs import metadata_path
+    paths = [metadata_path(inputs)] + [inputs/name for name in ('manifest.json', 'stellar_spectrum.npz')]
     paths += [Path(config['measurements'])]
     from taurex_analysis.data.filter_library import response_directory
     filters = response_directory(inputs, config.get('filters_path'))

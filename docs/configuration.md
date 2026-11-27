@@ -15,11 +15,10 @@ Experiment JSON contains:
 Paths are resolved relative to the experiment JSON, not the current directory.
 The saved `experiment.json` contains the resolved configuration. Blackbody
 `model.fixed` can set fixed values through model parameter names. Atmospheric
-fixed parameters are supplied in the component settings. If atmospheric
-`model.settings.planet` is absent, `system.json` must supply a `planet` object
-with the TauREx planetary mass/radius parameters.
+fixed parameters are supplied in the component settings. Atmospheric
+`model.settings.planet` must explicitly supply the TauREx planetary mass/radius parameters.
 
-For another planet, add an inputs directory containing `system.json`, a
+For another planet, add an inputs directory containing `stellar.json`, a
 measurement catalog, `stellar_spectrum.npz`, bin definitions and `manifest.json`;
 then create experiment JSON files pointing to it and to a shared `filters_path`. No shared Python code needs
 planet-name edits. Stellar flux units are W m⁻² µm⁻¹, measurement depths/errors
@@ -58,3 +57,38 @@ Configure external datasets using the ignored local file described in
 
 For input preparation, see [filter library](filters.md) and
 [input stellar spectrum](stellar-spectrum.md).
+
+## Radius ratio and measurement brightness temperatures
+
+Every experiment must specify exactly one of these alternatives:
+
+```json
+"priors": {
+  "radius_ratio": {"type": "gaussian", "mean": 0.0518, "sigma": 0.0006}
+}
+```
+
+or, with no radius-ratio prior:
+
+```json
+"model": {
+  "family": "blackbody",
+  "fixed": {"radius_ratio": 0.0518}
+}
+```
+
+These are fragments to merge with the other settings. `model.fixed.radius_ratio`
+also applies to atmospheric models. A Gaussian prior initializes the ratio at
+its mean; a uniform prior initializes it at its midpoint. The ratio is never
+read from the stellar metadata for an experiment-driven model.
+
+Measurement brightness temperatures use the fixed ratio or the weighted median
+of the full retrieved radius-ratio posterior. Their uncertainty intervals include
+only measurement-depth errors, not radius-ratio uncertainty. `analysis.json`
+records the chosen value and source in `measurement_brightness_radius_ratio`.
+Posterior model brightness temperatures continue to use each sample's ratio.
+
+New inputs use `stellar.json` and a matching `stellar` entry in the manifest.
+The included example uses this layout. Historical `system.json` folders remain
+readable so existing input hashes and saved results do not need to be rewritten;
+new preparation writes only the stellar layout.

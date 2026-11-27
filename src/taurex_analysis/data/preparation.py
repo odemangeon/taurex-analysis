@@ -1,4 +1,4 @@
-"""Prepare shared inputs from cached official response files and PHOENIX."""
+"""Independent PHOENIX preparation and the legacy combined reference recipe."""
 import hashlib
 import json
 from pathlib import Path
@@ -6,7 +6,6 @@ from urllib.request import urlopen
 import xml.etree.ElementTree as ET
 import numpy as np
 from .nircam import prepare_nircam
-from astropy.io import fits
 from astropy.io.votable import parse_single_table
 
 FILTERS = {f"IRAC{i}": f"Spitzer/IRAC.ch{i}.080924.subarray" for i in range(1, 5)}
@@ -143,11 +142,16 @@ def download(url, path):
 
 
 def prepare(root, nircam_literature=None):
+    """Rebuild reference responses and star in root, replacing its manifest.
+
+    nircam_literature optionally names the complete bin catalog relative to root.
+    Use prepare_stellar for independent stellar preparation instead.
+    """
     from .filter_library import refuse_linked_outputs
     refuse_linked_outputs(Path(root)/'filters')
     root = Path(root)
-    config = json.loads((root / 'system.json').read_text())
-    manifest = {"system": config, "files": {}, "filters": {}}
+    config = json.loads((root / 'stellar.json').read_text())
+    manifest = {"stellar": config, "files": {}, "filters": {}}
     for name, identifier in FILTERS.items():
         path = root / 'filters' / f'{name}.xml'
         path.parent.mkdir(exist_ok=True)
@@ -177,43 +181,12 @@ def prepare(root, nircam_literature=None):
                                      'weighting': 'photon' if detector else 'energy'}
     if nircam_literature is not None:
         prepare_nircam(manifest, root, nircam_literature)
-    # Use validated +0.3 dex grid, close to the measured +0.36 dex.
-    # Several older +0.5 / 6100 K files fail bolometric validation; never use them.
-    t, g = (config[k] for k in ('stellar_teff_K', 'stellar_logg_cgs'))
-    if not (6000 <= t <= 6200 and 4.0 <= g <= 4.5 and config['phoenix_grid_metallicity_dex'] == 0.3):
-        raise ValueError('Supported grid: Teff 6000–6200, logg 4–4.5, metallicity +0.3; extend validated brackets for other choices.')
-    flux = None
-    wavelength = None
-    manifest['phoenix_interpolation'] = {'temperature_bracket_K': [6000, 6200],
-        'logg_bracket': [4.0, 4.5], 'metallicity_dex': 0.3, 'bolometric_ratios': {}}
-    from scipy.constants import Stefan_Boltzmann
-    for temp in (6000, 6200):
-        wt = (6200-t)/200 if temp == 6000 else (t-6000)/200
-        filename = f'phoenixp03_{temp}.fits'
-        path = root / 'phoenix' / filename
-        path.parent.mkdir(exist_ok=True)
-        url = f'https://ssb.stsci.edu/trds/grid/phoenix/phoenixp03/{filename}'
-        manifest['files'][str(path.relative_to(root))] = download(url, path)
-        with fits.open(path) as hdus:
-            data = hdus[1].data
-            wl = np.asarray(data['WAVELENGTH'], float) * 1e-4
-            for column in ('g40', 'g45'):
-                ratio = float(np.trapezoid(data[column]*10, wl)/(Stefan_Boltzmann*temp**4))
-                manifest['phoenix_interpolation']['bolometric_ratios'][filename+':'+column] = ratio
-                if not .92 < ratio < 1.08:
-                    raise ValueError(f'PHOENIX flux validation failed: {filename} {column}: {ratio}')
-            # FLAM erg/s/cm^2/Angstrom -> W/m^2/micron: factor 10.
-            f = ((4.5-g)/0.5 * data['g40'] + (g-4.0)/0.5 * data['g45']) * 10
-        if wavelength is None:
-            wavelength = wl
-            flux = np.zeros_like(wl)
-        if wl[0] > wavelength[0] or wl[-1] < wavelength[-1]:
-            raise ValueError('PHOENIX grids have incompatible coverage')
-        flux += wt * np.interp(wavelength, wl, f)
-    if np.any(flux <= 0) or np.any(np.diff(wavelength) <= 0):
-        raise ValueError('Invalid PHOENIX spectrum')
-    np.savez(root / 'stellar_spectrum.npz', wavelength_um=wavelength,
-             surface_flux_W_m2_um=flux)
     (root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print('Shared inputs ready.')
+    prepare_stellar(root)
+    print('Reference inputs ready.')
 
+
+def prepare_stellar(root):
+    """Prepare a catalog-selected PHOENIX spectrum; preserve filter metadata."""
+    from .stellar import prepare_stellar as prepare
+    return prepare(root)
