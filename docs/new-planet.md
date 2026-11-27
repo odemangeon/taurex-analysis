@@ -1,15 +1,15 @@
 # A new planet from scratch
 
 Start with a new directory such as `planets/MyPlanet/`. Run commands below from
-the repository root. Preparation has two independent parts: the stellar spectrum
-and the filter metadata. Neither command reads an experiment JSON or infers
-filters from its `selection`.
+the repository root. Assuming that you have all the required [opacity sources](external-data.md), preparation has four independent parts: create the input layout, create the stellar spectrum, the filters metadata and configure the retrieval model and parameters.
 
 ## 1. Create the input layout
 
 ```bash
 mkdir -p planets/MyPlanet/{inputs,experiments,analyses,plots}
 ```
+
+*These private planet folders are ignored by Git by default; only `HD149026b_example` is explicitly included.*
 
 The required runtime inputs are:
 
@@ -21,33 +21,17 @@ The required runtime inputs are:
 | `inputs/measurements.csv` | Eclipse depths and uncertainties |
 | `experiments/retrieval.json` | Model, priors, sampler, input paths and measurement selection |
 
-A published filter bundle is also required for the workflow below; it is shared
-outside the planet directory through `filters_path`. A spectral-bin table is
+A published filter bundle is also required; it is shared
+outside the planet directory and its location is tracked through`filters_path` in  `experiments/retrieval.json`. A spectral-bin table is
 needed only for response-integrated spectral bins. Analysis and plotting JSON
 files are optional, but useful for reproducible choices.
 
-Private planet folders are ignored by Git by default; only `HD149026b_example`
-is explicitly included.
+The process to create these files is described in the next steps.
 
-## 2. Define the system and prepare its stellar spectrum
+## 2. Create the stellar spectrum
 
-Create `stellar.json` with your own values and source references. The example's
-file illustrates the fields; do not retain another star's parameters. For the
-built-in PHOENIX preparation, supply `stellar_teff_K`, `stellar_logg_cgs` and
-`stellar_metallicity_dex`. Configure radius ratio separately in the experiment.
-Then run:
-
-```bash
-python -m taurex_analysis prepare-stellar planets/MyPlanet/inputs
-```
-
-This prepares only the stellar spectrum and stellar manifest entries. It
-preserves filter metadata and does not read or rewrite response files. It automatically selects surrounding temperature, gravity and metallicity
-points from the PHOENIX catalog and rejects out-of-grid requests. See
-[stellar preparation](prepare-stellar.md) for the algorithm and validation.
-For a star not covered by that workflow, supply a suitably prepared spectrum using the procedure
-in [input stellar spectrum](stellar-spectrum.md). That page describes units,
-array keys, sources and the required matching `manifest.json` stellar snapshot.
+You need to prepare/create the stellar spectrum and fill in the associated stellar entries in `inputs/manifest.json`. 
+You can do that manually or via a automatised workflow. The procedure to do so is described here: [input stellar spectrum](stellar-spectrum.md).
 Do not use the example's spectrum for an unrelated star.
 
 ## 3. Register the filter responses

@@ -1,26 +1,11 @@
 # Prepare a stellar spectrum
 
 `prepare-stellar` creates **one stellar surface spectrum** for a specified
-Teff, logg and metallicity. The retrieval automatically reads that spectrum from
-its configured `inputs/stellar_spectrum.npz`. It does not select or interpolate
-stellar grid models during sampling, and stellar parameter uncertainties are
-not propagated by this preparation step.
+Teff, logg and metallicity.
 
-## Configure the target
+## Configure the stellar parameters
 
-Create or edit the planet's `inputs/stellar.json`, for example:
-
-```json
-{
-  "stellar_teff_K": 5500.0,
-  "stellar_logg_cgs": 4.3,
-  "stellar_metallicity_dex": -0.25
-}
-```
-
-These values are illustrative. Supply your adopted stellar parameters and their
-sources. Temperature is in kelvin, logg is log₁₀(g / cm s⁻²), and metallicity is
-[M/H] in dex relative to solar. Radius ratio belongs in the experiment configuration, not in this file.
+You need to create or edit the planet's [`inputs/stellar.json`](stellar-spectrum.md) to define the stellar parameters.
 
 ## Run the command
 
@@ -31,10 +16,9 @@ python -m taurex_analysis prepare-stellar planets/MyPlanet/inputs
 ```
 
 Only `stellar.json` is required beforehand. The command creates or updates the
-stellar entries in `manifest.json`, preserving filters, spectral-bin definitions
-and unrelated metadata. It does not download or modify filter responses.
-The independent [filter setup](new-planet.md#3-register-the-filter-responses)
-can be run before or afterward.
+stellar entries in `manifest.json`, preserving other unrelated entries. 
+
+This command used the PHOENIX spectra grid and interpolate over it to produce a spectrum of the specified stellar parameters.
 
 ## Grid discovery and interpolation
 

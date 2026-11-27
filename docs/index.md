@@ -1,6 +1,6 @@
 # TauREx Analysis
 
-A configurable workflow for thermal eclipse retrievals and posterior analysis.
+A configurable workflow for secondary eclipse retrievals and posterior analysis.
 
 The workflow separates three operations:
 

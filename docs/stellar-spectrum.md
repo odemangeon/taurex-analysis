@@ -1,9 +1,7 @@
 # Input stellar spectrum
 
 Both blackbody and atmospheric eclipse models need a stellar surface spectrum
-to convert planetary emission into a planet/star flux ratio. Each planet supplies
-`inputs/stellar_spectrum.npz`; the experiment's `inputs` path selects that folder.
-There is no separate stellar-spectrum path setting.
+to convert planetary emission into a planet/star flux ratio. The retrieval automatically reads that spectrum from its configured `inputs/stellar_spectrum.npz`. The `experiments/retrieval.json` file define, via the entry `inputs`, the path to that `inputs` folder. There is no separate stellar-spectrum path setting.
 
 ## Runtime files and units
 
@@ -24,8 +22,8 @@ and all wavelengths requested by the model or post-processing. Interpolation
 is linear and extrapolation is rejected. Preserve enough spectral resolution
 for band integration to retain stellar absorption features.
 
-`stellar.json` records only the stellar parameters and their sources. For example, the
-reference HD149026b setup uses these fields (additional source notes are allowed):
+`stellar.json` records only the stellar parameters and their sources. 
+For example, the reference HD149026b setup uses these fields (additional source notes are allowed):
 
 ```json
 {
@@ -35,41 +33,41 @@ reference HD149026b setup uses these fields (additional source notes are allowed
 }
 ```
 
-`manifest.json` must contain a `stellar` object identical to the complete
-`stellar.json`, alongside its `filters` and source metadata. This catches changes
-in stellar settings without corresponding input preparation. Changing stellar
-parameters in JSON alone does not regenerate the spectrum.
+Temperature is in kelvin, logg is log₁₀(g / cm s⁻²), and metallicity is
+[M/H] in dex relative to solar.
 
-## Prepare the stellar spectrum
+`inputs/manifest.json` must contain a `stellar` object identical to the complete
+`stellar.json`. 
+This catches changes in stellar settings without corresponding input preparation. Changing stellar parameters in JSON alone does not affects the spectrum `inputs/stellar_spectrum.npz`.
 
-Use `python -m taurex_analysis prepare-stellar INPUTS` for automatic PHOENIX grid
-selection and interpolation in temperature, gravity and metallicity. See
-[Prepare a stellar spectrum](prepare-stellar.md) for configuration, grid limits,
-validation, caching and recorded provenance. Filter metadata is preserved.
+There are two main ways to create and fill-in these files: Manually or automatically via the `prepare-stellar` workflow.
 
-## Supply a spectrum for another star
+## Manually create or provide a stellar spectrum.
 
-Choose an atmosphere grid and stellar parameters appropriate to the star, obtain
-its surface flux, and perform the necessary interpolation and unit conversions.
-Keep the original files and document their origin, grid choices and processing.
-Validate wavelength coverage, resolution and flux normalization before writing:
+If you provide the stellar spectrum manually. You need to create the `inputs/stellar_spectrum.npz` file: 
 
 ```python
 import numpy as np
 
 # wavelength_um and surface_flux are your prepared arrays in the units above.
-np.savez('planets/WASP14b/inputs/stellar_spectrum.npz',
+np.savez('planets/MyPlanet/inputs/stellar_spectrum.npz',
          wavelength_um=wavelength_um,
          surface_flux_W_m2_um=surface_flux)
 ```
 
-Update `stellar.json` for this star and copy the full object into the manifest's
-`stellar` entry. Preserve the manifest's filter entries and any bin definitions.
-Record source paths, URLs and SHA256 hashes under `files`, and describe your
-interpolation separately, as the reference `phoenix_interpolation` entry does.
-The [filter guide's hash commands](filters.md#3-create-the-staging-manifest-and-record-hashes)
-work for stellar source files too. Do not retain interpolation metadata from a
-different star. Running `prepare-stellar` replaces a manually supplied spectrum.
+where `wavelength_um` and `surface_flux` are the wavelength and surface flux arrays respectively, be careful to provide them in the correct units. 
+
+Create `stellar.json` following the structure provided above to provide the stellar parameters corresponding to the provided spectrum. You can also add a `stellar_source` entry to describe the source of these parameters and a `spectrum_source` entry to describe the origin of the provided spectrum and `spectrum_processing` to document its processing if relevant.
+Validate wavelength coverage, resolution and flux normalization before writing:
+
+Copy the full object into the `inputs/manifest.json`'s `stellar` entry. 
+If relevant, record source paths, URLs and SHA256 hashes of the source files used to generate the spectrum under `files` and describe your processing of those files under `spectrum_processing` or any other entry relevant entry like the  `phoenix_interpolation` entry does for the HD149026b example does.
+
+## Use the prepare-stellar workflow.
+
+There is dedicated workflow to help you create the stellar spectrum and fill-in the `inputs/manifest.json` which is described in [prepare stellar workflow](prepare-stellar.md)
+
+## Validate and saved provenance for runs.
 
 Point a new experiment to these inputs and perform a retrieval `--check` before
 sampling. Saved run provenance records the stellar input hash; retain the original
