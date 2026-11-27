@@ -1,7 +1,12 @@
 # A new planet from scratch
 
 Start with a new directory such as `planets/MyPlanet/`. Run commands below from
-the repository root. Assuming that you have all the required [opacity sources](external-data.md), preparation has four independent parts: create the input layout, create the stellar spectrum, the filters metadata and configure the retrieval model and parameters.
+the repository root. Assuming that you have all the required [opacity sources](external-data.md), the independent steps are: 
+  1. create the input layout,
+  2. Create the stellar spectrum,
+  3. Create or select the filters bundle,
+  4. Create the measurements file and spectral bin definitions,
+  5. Configure the retrieval model and parameters.
 
 ## 1. Create the input layout
 
@@ -34,7 +39,7 @@ You need to prepare/create the stellar spectrum and fill in the associated stell
 You can do that manually or via a automatised workflow. The procedure to do so is described here: [input stellar spectrum](stellar-spectrum.md).
 Do not use the example's spectrum for an unrelated star.
 
-## 3. Register the filter responses
+## 3. Create or select the filter response bundle
 
 Choose an existing bundle, or create one following [filter library](filters.md).
 Register the required photometric bands or spectral parent responses:
@@ -46,23 +51,17 @@ python -m taurex_analysis prepare-filters planets/MyPlanet/inputs \
 ```
 
 This validates the bundle hashes, response CSVs and detector conventions, then
-copies the selected entries from `library.json` into the planet manifest's
-`filters` object. It preserves stellar and other manifest entries. Existing
+copies the selected entries from `library.json` into the `inputs/manifest.json`'s
+`filters` object. It preserves other manifest entries. Existing
 filter entries remain and must also match this bundle; remove unwanted entries
 explicitly when changing the response set.
 
-Use exact response names here, not measurement groups. This command does not
-download or generate curves and does not copy the bundle into the planet folder.
+Use exact response names here (not measurement groups, see measurements file section below). 
+This command does not download or generate  curves and does not copy the bundle into the planet folder.
 Missing responses are errors. Include bands you intend to predict as well as
 those you fit. The stellar spectrum must cover all registered responses.
-These two preparation commands can be run in either order.
 
-For spectral observations, add a CSV with columns `band,parent_response,lower_um,upper_um`
-and set `"spectral_bins": "your_bins.csv"` in the manifest. Each bin must lie
-within its registered parent response, with a distinct band name and a measurement
-wavelength strictly inside its edges. Bin definitions are observation-specific.
-
-## 4. Write the measurement catalog
+## 4. Write the measurements file and spectral bin definitions
 
 `measurements.csv` uses this format (illustrative values only):
 
@@ -81,6 +80,12 @@ An experiment's `selection` matches a row's `band` or its `group`. An explicit
 selection takes precedence over the catalog's `enabled` flag. For photometry,
 `band: IRAC1` maps to manifest entry `filters.IRAC1` and bundle file `IRAC1.csv`.
 For spectral bins it maps through the bin table to a parent response.
+
+
+For spectral observations, add a CSV with columns `band,parent_response,lower_um,upper_um`
+and set `"spectral_bins": "your_bins.csv"` in the manifest. Each bin must lie
+within its registered parent response, with a distinct band name and a measurement
+wavelength strictly inside its edges. Bin definitions are observation-specific.
 
 ## 5. Configure the retrieval and analysis
 
