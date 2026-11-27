@@ -207,20 +207,84 @@ remain compatibility tools; prefer the separate-output package command above.
 
 ## Comparisons
 
+### Prior and posterior thermal predictions
+
+`predictive` compares a retrieval's prior and weighted posterior thermal-depth
+distributions, with one panel per band. It evaluates the saved model without
+rerunning the sampler; `--replot` redraws saved predictions without model evaluations.
+
 ```bash
 python -m taurex_analysis predictive RUN_DIRECTORY \
   --bands TESS CHEOPS --prior-draws 5000 --output PREDICTIVE_DIRECTORY
 python -m taurex_analysis predictive --output PREDICTIVE_DIRECTORY --replot
+```
 
+Outputs include PNG/PDF figures, interval summaries, prediction samples, and
+provenance. See [predictive comparison details](docs/comparisons.md#prior-and-posterior-thermal-predictions)
+for inputs, display options, checkpointing, and statistical interpretation.
+
+### Optical eclipse and conditional albedo comparison
+
+`compare-optical` compares saved CHEOPS/TESS thermal predictions across retrievals
+with observed eclipse constraints and converts the residuals into conditional
+geometric albedos. Albedos use fixed geometry and median thermal emission;
+thermal and geometry uncertainties are not marginalized.
+
+```bash
 python -m taurex_analysis compare-optical \
   --plot-config MODEL_LIST.json --constraints CONSTRAINTS.csv \
   --geometry GEOMETRY.json --output COMPARISON_DIRECTORY
 ```
 
-Predictive comparisons use the saved priors and weighted posterior through the
-same model. Optical comparisons retain their conditional interpretation;
-see the existing HD149026b analysis notes.
-Historical script names supply their existing HD149026b defaults.
+The JSON selects result folders and model labels; the CSV supplies observations,
+and the geometry JSON supplies the conversion parameters. Outputs include
+PNG/PDF figures and thermal/albedo tables. `--thermal-only` omits observations
+and albedos. See [optical comparison details](docs/comparisons.md#optical-eclipse-and-conditional-albedo-comparison)
+for full input formats, options, outputs, and interpretation.
+
+### Eclipse predictions grouped by dataset
+
+`compare-eclipse-predictions` plots saved eclipse predictions in ppm, grouped by
+retrieval dataset, with median dots, 68%/99.7% interval bars, and optional vertical
+reference shading. It uses no observed optical eclipse depths.
+
+```bash
+python -m taurex_analysis compare-eclipse-predictions \
+  --config planets/HD149026b/inputs/eclipse_prediction_comparison.json \
+  --plot-config planets/HD149026b/plots/eclipse_prediction_comparison.json \
+  --output analyses/HD149026b/eclipse_prediction_comparison
+```
+
+The input JSON selects datasets, result folders, bands, and references; the plot
+JSON sets colors and layout. Set `"combine_bands": true` to put bands side by side
+instead of saving separate figures. Set `"display": "posterior"` to show weighted,
+peak-normalized KDE curves from saved posterior samples. Choose
+`"posterior_layout": "overlay"` for model curves overlaid within separate dataset
+panels, with a dashed gray reference envelope, or `"ridges"` for separate model rows. Keep `"intervals"`
+(the default) for credible-interval bars. Outputs include PNG/PDF figures, a
+prediction CSV, and provenance. See [grouped eclipse prediction comparison details](docs/comparisons.md#grouped-eclipse-predictions)
+for full configuration options and required prediction percentiles.
+
+### Eclipse prediction comparison statistics and heatmaps
+
+`compare-eclipse-predictions-stats` uses the same dataset/model/reference inputs to compute
+weighted median offsets, offsets normalized by posterior widths, Wasserstein-1
+distances, and Wasserstein distances divided by an observational scale. It uses
+saved weighted posterior samples directly, independently of KDE plotting settings.
+
+```bash
+python -m taurex_analysis compare-eclipse-predictions-stats \
+  --config planets/HD149026b/inputs/eclipse_prediction_comparison.json \
+  --plot-config planets/HD149026b/plots/eclipse_prediction_comparison.json \
+  --output analyses/HD149026b/eclipse_prediction_comparison/statistics
+```
+
+Outputs include CSV/JSON metrics, provenance, and one dataset-by-model heatmap
+per metric and band. The observational scale is the 68% HPD half-width when
+available, otherwise the 99.7% HPD upper endpoint itself; these ratios are not
+significance measures. Use `--no-plots` for tables only. See
+[statistics and heatmap details](docs/comparisons.md#quantifying-eclipse-prediction-differences)
+for definitions, normalization rules, configuration, and missing-value handling.
 
 ## Adding a sampler or chemistry solver
 

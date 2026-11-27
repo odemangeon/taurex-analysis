@@ -3,7 +3,8 @@ import numpy as np
 from .common import plt
 from .bandpasses import plot_bandpass_background, create_norm_reponse_and_center_wl
 
-def plot_brightness(wl, sed_q, band_meas_q, band_meas_names, band_predict_q, band_predict_names, output, inputs=None, model_responses=None, note='', bandpass_colors=None):
+def plot_brightness(wl, sed_q, band_meas_q, band_meas_names, band_predict_q, band_predict_names, output, inputs=None, model_responses=None, note='', bandpass_colors=None,
+                     band_parents=None, parent_responses=None, parent_colors=None):
     """Save brightness-temperature spectra, measurements and band predictions.
     
     Args:
@@ -20,6 +21,9 @@ def plot_brightness(wl, sed_q, band_meas_q, band_meas_names, band_predict_q, ban
         model_responses: Optional mapping of band IDs to wavelength/response arrays.
         note: Optional figure-wide annotation.
         bandpass_colors: Optional resolved band-to-color mapping.
+        band_parents: Optional bin-to-parent mapping for background grouping.
+        parent_responses: Optional original parent curves for backgrounds.
+        parent_colors: Optional colors for parent backgrounds.
     
     Uses precomputed temperatures; no Planck inversion or model evaluation is
     performed. Saves and closes the figure."""
@@ -32,8 +36,12 @@ def plot_brightness(wl, sed_q, band_meas_q, band_meas_names, band_predict_q, ban
     predict_colors = [colors[b] for b in band_meas_names]
     optical_colors = [colors[b] for b in band_predict_names if b not in band_meas_names]
     # Plot the normalized responses on the twin axes of each panel (, and label them).
-    plot_bandpass_background(axes[0], responses, band_meas_names, predict_colors)
-    plot_bandpass_background(axes[1], responses,[b for b in band_predict_names if b not in band_meas_names], optical_colors)
+    plot_bandpass_background(axes[0], responses, band_meas_names, predict_colors,
+                             band_parents=band_parents, parent_responses=parent_responses,
+                             parent_colors=parent_colors)
+    plot_bandpass_background(axes[1], responses,[b for b in band_predict_names if b not in band_meas_names], optical_colors,
+                             band_parents=band_parents, parent_responses=parent_responses,
+                             parent_colors=parent_colors)
     # Print the brightness spectra and its uncertainties on both panels
     for ax in axes:
         ax.fill_between(wl, sed_q[0], sed_q[2], color='tab:blue', alpha=.3,

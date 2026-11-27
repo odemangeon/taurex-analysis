@@ -31,7 +31,8 @@ def plot_surface_seds(wavelength, planet_quantiles, stellar_flux, output, note='
     plt.close(fig)
 
 def plot_eclipse_sed(wl, sed_q, rows, band_names, band_meas_q, output, inputs=None,
-                     model_responses=None, note='', bandpass_colors=None):
+                     model_responses=None, note='', bandpass_colors=None,
+                     band_parents=None, parent_responses=None, parent_colors=None):
     """Save infrared and visible panels of eclipse depths and bandpasses.
     
     Args:
@@ -45,6 +46,9 @@ def plot_eclipse_sed(wl, sed_q, rows, band_names, band_meas_q, output, inputs=No
         model_responses: Optional mapping of band IDs to wavelength/response arrays.
         note: Optional figure-wide annotation.
         bandpass_colors: Optional resolved band-to-color mapping.
+        band_parents: Optional bin-to-parent mapping for background grouping.
+        parent_responses: Optional original parent curves for backgrounds.
+        parent_colors: Optional colors for parent backgrounds.
     
     Fitted bands appear in the upper panel; additional prediction bands appear
     in the visible panel. Saves and closes the figure."""
@@ -57,8 +61,12 @@ def plot_eclipse_sed(wl, sed_q, rows, band_names, band_meas_q, output, inputs=No
     ir_colors = [colors[r['band']] for r in rows]
     optical_colors = [colors[b] for b in band_names if b not in {r['band'] for r in rows}]
     # Plot the normalized responses on the twin axes of each panel (, and label them).
-    plot_bandpass_background(axes[0], responses, [r['band'] for r in rows], ir_colors)
-    plot_bandpass_background(axes[1], responses,[b for b in band_names if b not in {r['band'] for r in rows}], optical_colors)
+    plot_bandpass_background(axes[0], responses, [r['band'] for r in rows], ir_colors,
+                             band_parents=band_parents, parent_responses=parent_responses,
+                             parent_colors=parent_colors)
+    plot_bandpass_background(axes[1], responses,[b for b in band_names if b not in {r['band'] for r in rows}], optical_colors,
+                             band_parents=band_parents, parent_responses=parent_responses,
+                             parent_colors=parent_colors)
     # Plot the SED eclipse depth model and its uncertainties on both panels
     for ax in axes:
         ax.fill_between(wl, sed_q[0], sed_q[2], color='tab:blue', alpha=.3,

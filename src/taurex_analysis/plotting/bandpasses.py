@@ -2,7 +2,9 @@
 from pathlib import Path
 import numpy as np
 
-def plot_bandpass_background(ax, responses, names, colors, *, labels=True):
+
+def plot_bandpass_background(ax, responses, names, colors, *, labels=True,
+                             band_parents=None, parent_responses=None, parent_colors=None):
     """Draw response curves, shading and optional names on a secondary y axis.
     
     Args:
@@ -10,7 +12,10 @@ def plot_bandpass_background(ax, responses, names, colors, *, labels=True):
         responses: Band names mapped to (wavelength_um, normalized_response) arrays.
         names: Ordered subset of bands to draw on this panel.
         colors: Colors in the same order as names.
-        labels: Show names when true and at most ten bands are drawn.
+        labels: Show names when true and at most ten curves are drawn.
+        band_parents: Optional bin-to-parent response mapping.
+        parent_responses: Original, unnormalized parent curves.
+        parent_colors: Optional parent-to-color mapping; otherwise use the first bin color.
     
     Returns:
         The created secondary axis. Label positions are response-weighted mean
@@ -23,15 +28,26 @@ def plot_bandpass_background(ax, responses, names, colors, *, labels=True):
     response_ax.set_yticks([0, .5, 1])
     response_ax.set_ylabel('Normalized bandpass response', color='0.5')
     response_ax.tick_params(axis='y', colors='0.5', labelsize=8)
+    band_parents = band_parents or {}
+    parent_responses = parent_responses or {}
+    parent_colors = parent_colors or {}
+    curves = {}
     for name, color in zip(names, colors):
-        wave, response = responses[name]
+        parent = band_parents.get(name)
+        if parent in parent_responses:
+            wave, response = parent_responses[parent]
+            curves.setdefault(parent, (wave, response / np.max(response),
+                                       parent_colors.get(parent, color)))
+        else:
+            curves.setdefault(name, (*responses[name], color))
+    for name, (wave, response, color) in curves.items():
         response_ax.fill_between(wave, response, color=color, alpha=.10)
         response_ax.plot(wave, response, color=color, alpha=.30, lw=1)
         # Response-weighted mean wavelength is a plotting coordinate only.
-        if labels:
+        if labels and len(curves) <= 10:
             center = np.trapezoid(wave*response, wave) / np.trapezoid(response, wave)
-            if len(names) <= 10:
-                response_ax.text(center, 1.04, name, color=color, ha='center', fontsize=8)
+            label = name.replace('NIRCAM-', 'NIRCam ')
+            response_ax.text(center, 1.04, label, color=color, ha='center', fontsize=8)
     return response_ax
 
 

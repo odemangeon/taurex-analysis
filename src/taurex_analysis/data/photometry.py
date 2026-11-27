@@ -27,6 +27,7 @@ class PhotometryContext:
                     raise ValueError(f'Filter metadata differs from input manifest: {name}')
         self.filters = {}
         responses = {}
+        self.band_parents = {}
         for name, meta in manifest['filters'].items():
             wl, response = np.loadtxt(self.filters_path / f'{name}.csv', delimiter=',', skiprows=1).T
             if (not np.all(np.isfinite(wl)) or not np.all(np.isfinite(response))
@@ -43,6 +44,7 @@ class PhotometryContext:
             for b in bins:
                 if b['band'] not in selected:
                     continue
+                self.band_parents[b['band']] = b['parent_response']
                 wl, response, meta = responses[b['parent_response']]
                 lo, hi = float(b['lower_um']), float(b['upper_um'])
                 if not (wl[0] <= lo < hi <= wl[-1]):

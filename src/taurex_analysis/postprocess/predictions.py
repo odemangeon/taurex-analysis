@@ -68,6 +68,12 @@ def process(source, output, options=None):
         samples=samples, weights=weights, names=saved['names'], draw_indices=indices, draw_weights=draw_weights)
     for i, band in enumerate(bands):
         products[f'response_wave_{i}'], products[f'response_value_{i}'] = photometry.responses[band]
+    band_parents = {b: p for b, p in photometry.band_parents.items() if b in bands}
+    parents = list(dict.fromkeys(band_parents.values()))
+    products['response_parents'] = np.asarray([band_parents.get(b, '') for b in bands], dtype=str)
+    products['parent_response_names'] = np.asarray(parents, dtype=str)
+    for i, parent in enumerate(parents):
+        products[f'parent_response_wave_{i}'], products[f'parent_response_value_{i}'] = photometry.responses[parent]
     if 'logl' in saved:
         best = int(np.argmax(saved['logl']))
     else:
