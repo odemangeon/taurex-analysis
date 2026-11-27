@@ -55,3 +55,6 @@ See [temperature parameters](parameters.md) for profile choices, units and namin
 
 Configure external datasets using the ignored local file described in
 [external data](external-data.md). Resolved paths are saved with each run.
+
+For input preparation, see [filter library](filters.md) and
+[input stellar spectrum](stellar-spectrum.md).

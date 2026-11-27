@@ -9,7 +9,8 @@ nav:
   - Getting started: getting-started.md
   - Configuration: configuration.md
   - Temperature profiles and parameters: parameters.md
-  - Shared filter library: filters.md
+  - Filter library: filters.md
+  - Input stellar spectrum: stellar-spectrum.md
   - External opacity data: external-data.md
   - Results and provenance: results.md
   - Comparisons: comparisons.md

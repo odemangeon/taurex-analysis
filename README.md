@@ -8,8 +8,9 @@ The reusable code is in `src/taurex_analysis`. Planet inputs and experiment JSON
 files are separate from model implementations. Sampling, posterior prediction,
 and plotting are independently runnable stages.
 
-For external opacity setup and repository data layout, see
-[external data](docs/external-data.md).
+For input setup, see [filter library](docs/filters.md),
+[input stellar spectrum](docs/stellar-spectrum.md), and
+[external opacity data](docs/external-data.md).
 
 ## Run the three stages
 
