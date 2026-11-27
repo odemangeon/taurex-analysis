@@ -1,6 +1,6 @@
 # Thermal eclipse retrieval and analysis
 
-Read the [documentation](docs/index.md), including the
+Read the documentation [markdown files](docs/index.md) or [online pages](https://odemangeon.github.io/taurex-analysis/), including the
 [parameter reference](docs/parameters.md) and
 [GitHub Pages publishing guide](docs/publishing.md).
 
