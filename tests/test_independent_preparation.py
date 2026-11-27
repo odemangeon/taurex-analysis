@@ -33,7 +33,7 @@ def test_filter_registration_preserves_stellar_inputs_and_rejects_unknown(tmp_pa
 def test_stellar_preparation_preserves_filters_without_filter_sources(tmp_path):
     fits = pytest.importorskip('astropy.io.fits')
     from scipy.constants import Stefan_Boltzmann
-    from taurex_analysis.data.preparation import prepare_stellar
+    from taurex_analysis.data.stellar import prepare_stellar
 
     system = {'stellar_teff_K': 6100, 'stellar_logg_cgs': 4.25,
               'stellar_metallicity_dex': 0.3}

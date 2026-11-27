@@ -148,11 +148,3 @@ python -m taurex_analysis run planets/MyPlanet/experiments/retrieval.json \
 Inspect the check results and verify units, sources and response coverage before
 sampling. Assess convergence and the physical model before interpreting results.
 The [getting-started example](getting-started.md) also shows separate stage commands.
-
-## The older combined preparation command
-
-`prepare INPUTS` remains the original instrument-specific reference workflow:
-it rebuilds the reference instrument curves and stellar spectrum, replacing the
-manifest. It is not needed for this new-planet procedure. Prefer `prepare-stellar`
-and `prepare-filters` for independent preparation, and `publish-filters` when
-creating a new response bundle.

@@ -139,30 +139,22 @@ these links. The NIRCam parent curves retain their original prepared coverage
 (2.35–4.01 and 3.89–5.03 µm); other observations must stay within that coverage
 or use a newly prepared version.
 
-To change responses, prepare a private copy and publish a new version. Preparation
-refuses to overwrite shared data through compatibility symlinks. For example:
+To add or change responses, follow the [filter library guide](docs/filters.md)
+to create response CSVs and metadata in a staging folder, then publish them:
 
 ```bash
-# -L copies the linked files as independent files. Choose a fresh staging path.
-cp -RL planets/HD149026b/inputs /tmp/new-planet-inputs
-rm /tmp/new-planet-inputs/filters/library.json
-python -m taurex_analysis prepare /tmp/new-planet-inputs \
-  --nircam-literature data_litterature_HD149026.csv
-python -m taurex_analysis publish-filters /tmp/new-planet-inputs \
+python -m taurex_analysis publish-filters /path/to/staging-inputs \
   --library resources/filters
 ```
 
-Use the printed version directory as `filters_path` for new runs, and adopt the
-corresponding prepared input manifest/bin definitions. Existing versions are
-verified and reused, never overwritten by publication. The publisher excludes
-bin definitions and stellar/planet inputs. For old input layouts, omitting
-`filters_path` still uses `inputs/filters/`.
+Use the printed version directory as the experiment's `filters_path`. Register
+its response names in the planet manifest with `prepare-filters INPUTS --library
+BUNDLE --bands BAND ...`. Published versions are verified and reused, never
+overwritten. Observation-specific bin definitions remain with the planet inputs.
 
-Preparation can download missing source files. The PHOENIX preparation automatically selects surrounding temperature, gravity
-and metallicity grid points. See [stellar preparation](docs/prepare-stellar.md)
-for available-grid checks, interpolation, caching and validation.
-NIRCam preparation takes the complete observation-specific literature catalog
-explicitly; it never derives bin boundaries from a selected measurement subset.
+Prepare the stellar spectrum independently with `prepare-stellar INPUTS`. See
+[stellar preparation](docs/prepare-stellar.md) for automatic grid selection,
+interpolation, caching and validation.
 
 Analysis settings are separate: `bands` adds prediction bands to fitted bands,
 `posterior_draws: 0` uses every positive-weight sample, and a positive count

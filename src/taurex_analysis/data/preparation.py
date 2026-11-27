@@ -1,12 +1,9 @@
-"""Independent PHOENIX preparation and the legacy combined reference recipe."""
+"""Source download and instrument-specific response conversion utilities."""
 import hashlib
-import json
 from pathlib import Path
 from urllib.request import urlopen
 import xml.etree.ElementTree as ET
 import numpy as np
-from .nircam import prepare_nircam
-from astropy.io.votable import parse_single_table
 
 FILTERS = {f"IRAC{i}": f"Spitzer/IRAC.ch{i}.080924.subarray" for i in range(1, 5)}
 FILTERS.update({
@@ -139,54 +136,3 @@ def download(url, path):
         temp.write_bytes(data)
         temp.replace(path)
     return {"url": url, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-
-
-def prepare(root, nircam_literature=None):
-    """Rebuild reference responses and star in root, replacing its manifest.
-
-    nircam_literature optionally names the complete bin catalog relative to root.
-    Use prepare_stellar for independent stellar preparation instead.
-    """
-    from .filter_library import refuse_linked_outputs
-    refuse_linked_outputs(Path(root)/'filters')
-    root = Path(root)
-    config = json.loads((root / 'stellar.json').read_text())
-    manifest = {"stellar": config, "files": {}, "filters": {}}
-    for name, identifier in FILTERS.items():
-        path = root / 'filters' / f'{name}.xml'
-        path.parent.mkdir(exist_ok=True)
-        if name.startswith('IRAC'):
-            prepare_irac(path, manifest['files'], name, root)
-        elif name == 'TESS':
-            prepare_tess(path, manifest['files'], root)
-        elif name == 'CHEOPS':
-            prepare_cheops(path, manifest['files'], root)
-        elif name == 'IRS16':
-            prepare_irs16(path, manifest['files'], root)
-        else:
-            raise ValueError(f'No source preparation defined for {name}')
-        table = parse_single_table(path).to_table()
-        params = {p.attrib['name']: p.attrib.get('value') for p in ET.parse(path).iter('PARAM')}
-        detector = int(params['DetectorType'])
-        if detector not in (0, 1):
-            raise ValueError(f'Unknown detector type: {name}')
-        wl = np.asarray(table['Wavelength'], float) * 1e-4  # Angstrom -> micron
-        response = np.asarray(table['Transmission'], float)
-        if len(wl) < 3 or np.any(response < 0) or not np.any(response > 0):
-            raise ValueError(f'Invalid filter {name}')
-        order = np.argsort(wl)
-        np.savetxt(path.with_suffix('.csv'), np.c_[wl[order], response[order]],
-                   delimiter=',', header='wavelength_um,response', comments='')
-        manifest['filters'][name] = {'id': identifier, 'detector_type': detector,
-                                     'weighting': 'photon' if detector else 'energy'}
-    if nircam_literature is not None:
-        prepare_nircam(manifest, root, nircam_literature)
-    (root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    prepare_stellar(root)
-    print('Reference inputs ready.')
-
-
-def prepare_stellar(root):
-    """Prepare a catalog-selected PHOENIX spectrum; preserve filter metadata."""
-    from .stellar import prepare_stellar as prepare
-    return prepare(root)

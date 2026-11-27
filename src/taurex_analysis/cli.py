@@ -31,9 +31,6 @@ def main(argv=None):
     plot=commands.add_parser('plot',help='Render saved predictions without model dependencies')
     plot.add_argument('analysis',type=Path);plot.add_argument('--output',type=Path)
     plot.add_argument('--config',type=Path,help='Plotting settings JSON')
-    prepare=commands.add_parser('prepare',help='Legacy combined reference preparation; prefer prepare-stellar and prepare-filters')
-    prepare.add_argument('inputs',type=Path)
-    prepare.add_argument('--nircam-literature',help='Complete bin catalog relative to inputs')
     stellar=commands.add_parser('prepare-stellar', help='Prepare the supported PHOENIX spectrum only')
     stellar.add_argument('inputs', type=Path)
     filters=commands.add_parser('prepare-filters', help='Register responses from a published bundle')
@@ -78,16 +75,12 @@ def main(argv=None):
         from .data.filter_library import publish
         output=publish(args.inputs,args.library)
     elif args.command=='prepare-stellar':
-        from .data.preparation import prepare_stellar
+        from .data.stellar import prepare_stellar
         prepare_stellar(args.inputs)
         output=args.inputs
     elif args.command=='prepare-filters':
         from .data.filter_library import prepare_filter_manifest
         output=prepare_filter_manifest(args.inputs, args.library, args.bands)
-    elif args.command=='prepare':
-        from .data.preparation import prepare
-        prepare(args.inputs,args.nircam_literature)
-        output=args.inputs
     else:
         from .plotting.runner import plot
         output=plot(args.analysis,args.output,config=json.loads(args.config.read_text()) if args.config else None)
