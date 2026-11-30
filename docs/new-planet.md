@@ -2,11 +2,11 @@
 
 Start with a new directory such as `planets/MyPlanet/`. Run commands below from
 the repository root. Assuming that you have all the required [opacity sources](external-data.md), the independent steps are: 
-  1. create the input layout,
-  2. Create the stellar spectrum,
-  3. Create or select the filters bundle,
-  4. Create the measurements file and spectral bin definitions,
-  5. Configure the retrieval model and parameters.
+1. create the input layout,
+2. Create the stellar spectrum,
+3. Create or select the filters bundle,
+4. Create the measurements file and spectral bin definitions,
+5. Configure the retrieval model and parameters.
 
 ## 1. Create the input layout
 
