@@ -25,7 +25,10 @@ class PhotometryContext:
         if library_file.exists():
             library = validate(self.responses_path)
             for name, meta in manifest['responses'].items():
-                if library['responses'].get(name) != meta:
+                if name not in library['responses']:
+                    raise ValueError(f'Response missing from bundle: {name} '
+                                     f'(bundle: {self.responses_path})')
+                if library['responses'][name] != meta:
                     raise ValueError(f'Response metadata differs from input manifest: {name}')
         self.band_integrals = {}
         responses = {}

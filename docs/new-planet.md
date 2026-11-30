@@ -26,7 +26,7 @@ The required runtime inputs are:
 | `inputs/measurements.csv` | Eclipse depths and uncertainties. |
 | `experiments/retrieval.json` | Model, priors, sampler, input paths and measurement selection. The exact name of this file can be changed and several such files can exist in this folder. |
 | `resources/responses/responses-4524334a20052a2c` | Instruments response bundle |
-| `inputs/instrumentX_spectral_bins.csv` | A spectral-bin table is needed only for response-integrated spectral bins |
+| `inputs/spectral_bins.csv` | A spectral-bin table is needed only if you analyse spectroscopic measurements. |
 | `analyses/analysis_config.json` | (Optional) Configuration for some of the post-processing analyses. The exact name of this file can be changed and several such files can exist in this folder.  |
 | `plots/plot_config.json` | (Optional) Configuration for some of the plots. The exact name of this file can be changed and several such files can exist in this folder. |
 
@@ -49,10 +49,8 @@ python -m taurex_analysis prepare-responses planets/MyPlanet/inputs \
   --bands IRAC1 IRAC2
 ```
 
-This validates the bundle hashes, response CSVs and response conventions, then
-copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. Existing
-response entries remain and must also match this bundle; remove unwanted entries
-explicitly when changing the response set.
+This validates the bundle hashes, response CSVs and response conventions, then copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. 
+Existing response entries remain and must also match this bundle; remove unwanted entries explicitly when changing the response set.
 
 Use exact response names here (not measurement groups, see measurements file section below). 
 This command does not download or generate curves and does not copy the bundle into the planet folder.
@@ -71,19 +69,32 @@ IRAC2,4.5,340,60,true,Your measurement source,IRAC
 
 The first four columns are required; `enabled`, `reference` and `group` are
 optional. Use unique band names, positive wavelengths and uncertainties, and
-finite depths. Depths and their one-sigma uncertainties are in ppm. The
-likelihood assumes independent Gaussian errors.
+finite depths. Depths and their one-sigma uncertainties are in ppm.
+The likelihood assumes independent Gaussian errors.
 
-An experiment's `selection` matches a row's `band` or its `group`. An explicit
-selection takes precedence over the catalog's `enabled` flag. For photometry,
-`band: IRAC1` maps to manifest entry `responses.IRAC1` and bundle file `IRAC1.csv`.
-For spectral bins it maps through the bin table to a parent response.
+An experiment's `selection` matches a row's `band` or its `group`. 
+An explicit selection takes precedence over the catalog's `enabled` flag. For photometry, `band: IRAC1` maps to manifest entry `responses.IRAC1` and bundle file `IRAC1.csv`.
 
+If the experiments includes spectroscopic observations (like observations from JWST NIRCam for example), you need to create a CSV file that describes the bondaries of the spectral bins and the parent instrumental response. Create a file with columns `band,parent_response,lower_um,upper_um`. Here is an example
 
-For spectral observations, add a CSV with columns `band,parent_response,lower_um,upper_um`
-and set `"spectral_bins": "your_bins.csv"` in the manifest. Each bin must lie
-within its registered parent response, with a distinct band name and a measurement
-wavelength strictly inside its edges. Bin definitions are observation-specific.
+```csv
+band,parent_response,lower_um,upper_um
+NIRCAM-F322W2-2.36,NIRCAM-F322W2,4.10,4.20
+NIRCAM-F322W2-2.38,NIRCAM-F322W2,4.20,4.30
+```
+
+`NIRCAM-F322W2-2.36` can be anything you like but best to make it descriptive. Here we adopted `NIRCAM-F322W2-2.36` for a bin centered at 2.36 um from the JWST NIRCam instrument using the filter F322W2. The exact same name needs to be used in the `measurements.csv` to report the eclipse depth measured in this bin.
+In this example `NIRCAM-F322W2` provided in the `parent_response` column must correspond to an instrument response in the response library (a `NIRCAM-F322W2.csv` file must exist there).
+
+Finally, you need to include this file in the manifest with the following entry
+
+```json
+{
+ "spectral_bins": "spectral_bins.csv"
+}
+```
+
+This is just a fragment of the manifest (`inputs/manifest.json`).
 
 ## 5. Configure the retrieval and analysis
 
@@ -95,16 +106,12 @@ cp planets/HD149026b_example/experiments/blackbody_fullSpitzer.json \
 ```
 
 Edit `planet`, `selection`, priors and model settings for your target. Set
-`inputs` to `../inputs` and `responses_path` to your selected bundle, relative to
-the experiment JSON. The default catalog is `inputs/measurements.csv`; an explicit
-`measurements` path can select another file. Only parameters listed in `priors`
-are fitted. In particular, replace the example radius-ratio prior with your
-own constraint, or remove that prior and set `model.fixed.radius_ratio` explicitly.
+`inputs` to `../inputs` and `responses_path` to your selected bundle, relative to the experiment JSON. 
+The default catalog is `inputs/measurements.csv`; an explicit `measurements` path can select another file. 
+Only parameters listed in `priors` are fitted. In particular, replace the example radius-ratio prior with your own constraint, or remove that prior and set `model.fixed.radius_ratio` explicitly.
 
-For an atmospheric model, configure the temperature profile, chemistry, planet
-mass/radius and absorbers as described in [configuration](configuration.md) and
-[temperature parameters](parameters.md). Supply TauREx planet settings in
-`model.settings.planet`; stellar metadata does not contain planetary parameters. Obtain and configure [opacity data](external-data.md).
+For an atmospheric model, configure the temperature profile, chemistry, planet mass/radius and absorbers as described in [configuration](configuration.md) and [temperature parameters](parameters.md).
+Supply TauREx planet settings in `model.settings.planet`; stellar metadata does not contain planetary parameters. Obtain and configure [opacity data](external-data.md).
 
 Optionally create `analyses/default.json`, for example:
 
@@ -117,9 +124,8 @@ Optionally create `analyses/default.json`, for example:
 ```
 
 `bands` adds predictions to fitted bands; register their responses first.
-Choose a wavelength range covered by your stellar spectrum. Atmospheric models
-use their native spectral grid. See [plot configuration](plotting.md) for optional
-plot settings.
+Choose a wavelength range covered by your stellar spectrum. 
+Atmospheric models use their native spectral grid. See [plot configuration](plotting.md) for optional plot settings.
 
 ## 6. Check, retrieve and inspect
 

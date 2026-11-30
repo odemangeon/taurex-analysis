@@ -188,17 +188,12 @@ Replace the placeholders before running the command:
 - `BUNDLE`: the published directory printed in step 4, for example
   `resources/responses/responses-<hash>`. Here `--library` selects an existing
   bundle; unlike `publish-responses`,
-- `RESPONSE_NAME_1 RESPONSE_NAME_2`: one or more exact keys from the bundle's
-  `responses` object, such as `instrumentbandpassX`. Use the key rather than
-  its descriptive `id`, and omit the `.csv` extension. These are response names,
-  not measurement-group names.
+- `RESPONSE_NAME_1 RESPONSE_NAME_2`: one or more exact keys from the bundle's `responses` object, such as `instrumentbandpassX`. Use the key rather than its descriptive `id`, and omit the `.csv` extension. These are response names, not measurement-group names. You need to list here the measurements and prediction bands.
 
-The command checks the bundle hashes, response CSVs and response conventions,
-then copies the selected metadata into the planet manifest's `responses` object.
+The command checks the bundle hashes, response CSVs and response conventions, then copies the selected metadata into the planet manifest's `responses` object.
 It preserves stellar metadata, spectral-bin settings and existing response entries.
 Every retained response must also exist in the selected bundle with matching
-metadata; remove unwanted entries explicitly when changing libraries. No response
-files are copied into the planet's input directory.
+metadata; remove unwanted entries explicitly when changing libraries. No response files are copied into the planet's input directory.
 
 Alternatively, merge the selected `responses` entries from the bundle's
 `library.json` into the planet's `inputs/manifest.json` yourself. 
