@@ -17,13 +17,13 @@ from .emission import SurfaceEmission, layer_fluxes
 from .chemistry import create as create_chemistry
 
 class AtmosphericPhotometry(ForwardModel):
-    def __init__(self, rows, config, inputs, stride=1, filters_path=None):
+    def __init__(self, rows, config, inputs, stride=1, responses_path=None):
         super().__init__(config.get('model_name', 'GuillotEquilibriumPhotometry'))
         self.config, self.rows = config, rows
-        self.photometry = PhotometricModel(rows, inputs, filters_path=filters_path)
+        self.photometry = PhotometricModel(rows, inputs, responses_path=responses_path)
         self.grid = self.photometry.grid
         self.system = self.photometry.system
-        self.filters = self.photometry.filters
+        self.band_integrals = self.photometry.band_integrals
         self.opacity_files = {}
         # Explicit cache population prevents extra local TiO/HCN/NH3 opacities
         # from silently joining the requested absorber set.
@@ -83,7 +83,7 @@ class AtmosphericPhotometry(ForwardModel):
         # Only fitted measurements and the optical prediction bands need coverage.
         required_bands = {row['band'] for row in rows}
         for name in sorted(required_bands):
-            wave, _, _ = self.filters[name]
+            wave, _, _ = self.band_integrals[name]
             if wave[0] < self.wavelength[0] or wave[-1] > self.wavelength[-1]:
                 raise ValueError(f'Atmospheric wavelength coverage insufficient: {name}')
         # Forward component parameter access without enabling unwanted defaults.
@@ -135,9 +135,9 @@ class AtmosphericPhotometry(ForwardModel):
 
     def integrate_flux(self, name, flux):
         # Union also retains atmospheric lines between stellar/response samples.
-        wave, weight, denom = self.filters[name]
+        wave, weight, denom = self.band_integrals[name]
         wave = np.union1d(wave, self.wavelength[(self.wavelength > wave[0]) & (self.wavelength < wave[-1])])
-        weights = np.interp(wave, self.filters[name][0], weight)
+        weights = np.interp(wave, self.band_integrals[name][0], weight)
         value = np.trapezoid(np.interp(wave, self.wavelength, flux)*weights, wave)
         return self.photometry.radius_ratio**2 * value/denom
 

@@ -11,9 +11,9 @@ and plotting are independently runnable stages.
 Start with the [installation and runnable example](docs/getting-started.md), or
 follow [a new planet from scratch](docs/new-planet.md). Independent preparation
 commands are `prepare-stellar INPUTS` and
-`prepare-filters INPUTS --library BUNDLE --bands BAND ...`.
+`prepare-responses INPUTS --library BUNDLE --bands BAND ...`.
 
-For input setup, see [filter library](docs/filters.md),
+For input setup, see [response library](docs/responses.md),
 [input stellar spectrum](docs/stellar-spectrum.md), and
 [external opacity data](docs/external-data.md).
 
@@ -100,7 +100,7 @@ remain alongside their original workflows; package architecture tests are in
 
 Experiment JSON contains:
 
-- `filters_path`: the shared, versioned response directory (supports `~`);
+- `responses_path`: the shared, versioned response directory (supports `~`);
 
 - `schema_version: 1`, `inputs`, `measurements` (optional), and `selection`;
 - `model.family`: `blackbody` or `atmosphere`;
@@ -118,37 +118,27 @@ fixed parameters are supplied in the component settings. Atmospheric
 
 For another planet, add an inputs directory containing `stellar.json`, a
 measurement catalog, `stellar_spectrum.npz`, bin definitions and `manifest.json`;
-then create experiment JSON files pointing to it and to a shared `filters_path`. No shared Python code needs
+then create experiment JSON files pointing to it and to a shared `responses_path`. No shared Python code needs
 planet-name edits. Stellar flux units are W m⁻² µm⁻¹, measurement depths/errors
 are ppm, and detector weighting is defined in the input manifest. The exact
 band integration and NIRCam bin-edge conventions are preserved.
 
-Instrument responses now live in
-`resources/filters/responses-ba0a74ab22aaad5d/`. All 16 experiment
-configurations explicitly select this bundle. It contains response CSV/XML files,
-original sources, and `library.json` with detector conventions, preparation
-metadata and SHA256 hashes. Loading verifies the bundle and checks its detector
-metadata against the planet manifest. New run provenance hashes the actual shared
-files, their sources, and the library metadata.
+Instrument response bundles live under `resources/responses/`. See the
+[tracked-library catalog](docs/response-catalog.md) for the reference bundle,
+selected project bundles and source acknowledgements. Each bundle's
+`library.json` records its detailed inventory and preparation metadata.
+The [directory README](resources/responses/README.md) explains the tracking policy.
 
-`inputs/NIRCAM_bins.csv` remains observation-specific. Old paths beneath
-`inputs/filters/` are compatibility symlinks, not duplicate response data; the
-old bin path also links to the planet-local table. Existing input manifests and
-historical result provenance are unchanged, and their hashes still verify through
-these links. The NIRCam parent curves retain their original prepared coverage
-(2.35–4.01 and 3.89–5.03 µm); other observations must stay within that coverage
-or use a newly prepared version.
-
-To add or change responses, follow the [filter library guide](docs/filters.md)
+To add or change responses, follow the [response library guide](docs/responses.md)
 to create response CSVs and metadata in a staging folder, then publish them:
 
 ```bash
-python -m taurex_analysis publish-filters /path/to/staging-inputs \
-  --library resources/filters
+python -m taurex_analysis publish-responses /path/to/staging-inputs \
+  --library resources/responses
 ```
 
-Use the printed version directory as the experiment's `filters_path`. Register
-its response names in the planet manifest with `prepare-filters INPUTS --library
+Use the printed version directory as the experiment's `responses_path`. Register
+its response names in the planet manifest with `prepare-responses INPUTS --library
 BUNDLE --bands BAND ...`. Published versions are verified and reused, never
 overwritten. Observation-specific bin definitions remain with the planet inputs.
 

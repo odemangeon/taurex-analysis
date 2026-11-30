@@ -1,7 +1,7 @@
 """Background grouping preserves parent throughput shapes and bin data."""
 import numpy as np
 from taurex_analysis.plotting.common import plt
-from taurex_analysis.plotting.bandpasses import plot_bandpass_background
+from taurex_analysis.plotting.responses import plot_response_background
 
 
 def test_parent_curves_are_normalized_once_and_labelled_once():
@@ -12,7 +12,7 @@ def test_parent_curves_are_normalized_once_and_labelled_once():
                  'TESS': (wave, throughput / .8)}
     fig, ax = plt.subplots()
     try:
-        background = plot_bandpass_background(
+        background = plot_response_background(
             ax, responses, list(responses), ['red', 'green', 'orange'],
             band_parents={'bin1': 'NIRCAM-F322W2', 'bin2': 'NIRCAM-F322W2'},
             parent_responses={'NIRCAM-F322W2': (wave, throughput)},
@@ -32,7 +32,7 @@ def test_legacy_responses_and_labels_switch():
     wave = np.array([1., 2., 3.])
     fig, ax = plt.subplots()
     try:
-        background = plot_bandpass_background(
+        background = plot_response_background(
             ax, {'long-filter-name': (wave, np.array([0., 1., 0.]))},
             ['long-filter-name'], ['red'], labels=False)
         assert len(background.lines) == 1

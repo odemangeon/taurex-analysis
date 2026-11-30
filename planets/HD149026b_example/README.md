@@ -3,7 +3,7 @@
 This tracked example fits a blackbody to five Spitzer eclipse measurements.
 It includes the prepared stellar spectrum, stellar metadata, measurement catalog,
 and experiment/analysis/plot configurations. Responses are read from the shared
-repository bundle through the experiment's relative `filters_path`.
+repository bundle through the experiment's relative `responses_path`.
 
 See [Getting started](../../docs/getting-started.md) for executable commands.
 Measurements retain their source references; stellar source/interpolation

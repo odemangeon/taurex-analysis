@@ -11,7 +11,8 @@ nav:
   - Plot configuration: plotting.md
   - Configuration: configuration.md
   - Temperature profiles and parameters: parameters.md
-  - Filter library: filters.md
+  - Instrument responses: responses.md
+  - Tracked response libraries: response-catalog.md
   - Input stellar spectrum: stellar-spectrum.md
   - Prepare a stellar spectrum: prepare-stellar.md
   - External opacity data: external-data.md

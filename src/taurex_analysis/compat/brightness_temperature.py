@@ -57,7 +57,7 @@ def write_brightness_temperature(wavelength, temperature_quantiles, output,
             ax.set_zorder(1)
             ax.patch.set_visible(False)
             response_ax.set(ylim=(0, 1.25), yticks=[0, .5, 1])
-            response_ax.set_ylabel('Normalized bandpass response', color='0.5')
+            response_ax.set_ylabel('Normalized instrument response', color='0.5')
             response_ax.tick_params(axis='y', colors='0.5', labelsize=8)
             for name, color in zip(names, colors):
                 wave, response = responses[name]
@@ -73,7 +73,7 @@ def write_brightness_temperature(wavelength, temperature_quantiles, output,
         for row in rows:
             depths = np.array([row['depth_ppm']-row['sigma_ppm'], row['depth_ppm'],
                                row['depth_ppm']+row['sigma_ppm']])*1e-6
-            values = [band_brightness_temperature(d, radius, photometry.filters[row['band']])
+            values = [band_brightness_temperature(d, radius, photometry.band_integrals[row['band']])
                       for d in depths]
             measurements.append([row['wavelength_um'], *values])
             low, middle, high = values
@@ -135,8 +135,8 @@ def main():
     # Replot with the original stellar spectrum/responses, never silently use changed inputs.
     for name, expected in provenance['sha256'].items():
         original = Path(name)
-        if original.name == 'stellar_spectrum.npz' or original.parent.name == 'filters':
-            path = inputs/'filters'/original.name if original.parent.name == 'filters' else inputs/original.name
+        if original.name == 'stellar_spectrum.npz' or original.parent.name == 'responses':
+            path = inputs/'responses'/original.name if original.parent.name == 'responses' else inputs/original.name
             if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                 raise ValueError(f'Input differs from saved retrieval: {path}')
     from taurex_analysis.compat import models as module

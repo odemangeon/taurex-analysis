@@ -2,7 +2,7 @@
 
 Experiment JSON contains:
 
-- `filters_path`: the shared, versioned response directory (supports `~`);
+- `responses_path`: the shared, versioned response directory (supports `~`);
 
 - `schema_version: 1`, `inputs`, `measurements` (optional), and `selection`;
 - `model.family`: `blackbody` or `atmosphere`;
@@ -20,9 +20,9 @@ fixed parameters are supplied in the component settings. Atmospheric
 
 For another planet, add an inputs directory containing `stellar.json`, a
 measurement catalog, `stellar_spectrum.npz`, bin definitions and `manifest.json`;
-then create experiment JSON files pointing to it and to a shared `filters_path`. No shared Python code needs
+then create experiment JSON files pointing to it and to a shared `responses_path`. No shared Python code needs
 planet-name edits. Stellar flux units are W m⁻² µm⁻¹, measurement depths/errors
-are ppm, and detector weighting is defined in the input manifest. The exact
+are ppm, and response convention is defined in the input manifest. The exact
 band integration and NIRCam bin-edge conventions are preserved.
 
 
@@ -55,7 +55,7 @@ See [temperature parameters](parameters.md) for profile choices, units and namin
 Configure external datasets using the ignored local file described in
 [external data](external-data.md). Resolved paths are saved with each run.
 
-For input preparation, see [filter library](filters.md) and
+For input preparation, see [response library](responses.md) and
 [input stellar spectrum](stellar-spectrum.md).
 
 ## Radius ratio and measurement brightness temperatures

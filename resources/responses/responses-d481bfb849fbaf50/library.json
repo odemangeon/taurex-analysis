@@ -1,50 +1,45 @@
 {
   "schema_version": 1,
-  "filters": {
+  "responses": {
     "IRAC1": {
       "id": "Spitzer/IRAC.ch1.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC2": {
       "id": "Spitzer/IRAC.ch2.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC3": {
       "id": "Spitzer/IRAC.ch3.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC4": {
       "id": "Spitzer/IRAC.ch4.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRS16": {
       "id": "Spitzer/IRS.Blue.PeakUp.2V",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "CHEOPS": {
       "id": "ESA/CHEOPS.band",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "TESS": {
       "id": "NASA/TESS.v2.0",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "NIRCAM-F322W2": {
       "id": "JWST/NIRCam.NRCA5.F322W2.grismA.order1",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "NIRCAM-F444W": {
       "id": "JWST/NIRCam.NRCA5.F444W.grismA.order1",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
+    },
+    "WIRCAM-CH4off": {
+      "id": "CFHT/WIRCam.CH4_off.local",
+      "response_type": "photon"
     }
   },
   "files": {
@@ -64,8 +59,10 @@
     "NIRCAM-F444W.csv": "c5a8722102d5897cd254f03941259ad0de53c9138b506e171cfb305f070cd180",
     "TESS.csv": "47784ccabf5a3ce32177d23b9570530d331350bdb591d577f04a69cd4552252c",
     "TESS.xml": "d9e6148d5f67dc188c18b8dd0e8c38bbf968b7d6a275811a35f9bad030bf4bc8",
+    "WIRCAM-CH4off.csv": "a5c7f988c64c5e08cb0ecaa7906a361f8e026cac66542e0e421dc150bf011029",
+    "WIRCAM-CH4off.xml": "dda71b660800a16cd56618b78a222a4080fb7396089b2496ba44048cf9849189",
     "source_files/CHEOPS_bandpass.csv": "21e804f58e88e57bf60e3078f0d57086da30ef4755931f55c7d5e6a8666b2595",
-    "source_files/IRS16_Blue_PeakUp_FilterTransmissionCurve copy.csv": "d4de6823d66f2c6c4a4fbd9efe4ab311fb51ac637d84dd1278e9f60b728f2f84",
+    "source_files/IRS16_Blue_PeakUp_FilterTransmissionCurve.csv": "d4de6823d66f2c6c4a4fbd9efe4ab311fb51ac637d84dd1278e9f60b728f2f84",
     "source_files/NIRCam_GRISM_TP.csv": "4545f040ba3abdce219fd57979994b86ab48f9c43f70d703184fc17e141c4e48",
     "source_files/NRCA5_F322W2_May2024_system_throughput.txt": "c7babe793329a54a8a7501b7fd5470b15c975cf39ec39df471991ca60228e623",
     "source_files/NRCA5_F444W_May2024_system_throughput.txt": "1963c9eca40a7b71dc10262d6a34f552457c13cc85f70c57bb7644670b41fc84",
@@ -73,6 +70,9 @@
     "source_files/Spitzer_080924ch2trans_sub.txt": "82d3256a75a357db7889eb68d3976e567a9e9abb83b1dfaa4e82afcd00da4477",
     "source_files/Spitzer_080924ch3trans_sub.txt": "83371ae62015e7751248c7ceea34212afd4208161e1d37a05059fe9ad74fff4a",
     "source_files/Spitzer_080924ch4trans_sub.txt": "da60a0d747604bd3b599c0dff79f286f3f414c856a1fac3571bf4605aebbecfc",
+    "source_files/WIRCamOpticsResponseCurve.xls": "8fbb94fef1959c67173cdbd54c7d1b8c1f8571175bd05f2ae7e5c0b4efff28f1",
+    "source_files/cfh8204.dat": "79cfd877d3af91436afa95b7dcc84892740ae5a941ca92a0465a266151ec5a45",
+    "source_files/mktrans_zm_16_15.dat": "adcc8d81c74b0bbd467c9b7355743b5f0b17270cd1c5e82f68a9588d32ed2e71",
     "source_files/tess-response-function-v2.0.csv": "0751093d8e3384719ead1d1e82bc6423d97c52e602d80fa11176112d0b541928"
   },
   "preparation_metadata": {
@@ -82,7 +82,7 @@
     },
     "IRAC1.xml": {
       "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/irac/calibrationfiles/spectralresponse/080924ch1trans_sub.txt",
-      "derived_from": "filters/source_files/Spitzer_080924ch1trans_sub.txt",
+      "derived_from": "responses/source_files/Spitzer_080924ch1trans_sub.txt",
       "sha256": "8345066da6d45482bf48d36f96868708fa85d6e712f8e82d8082434b64c94f47"
     },
     "source_files/Spitzer_080924ch2trans_sub.txt": {
@@ -91,7 +91,7 @@
     },
     "IRAC2.xml": {
       "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/irac/calibrationfiles/spectralresponse/080924ch2trans_sub.txt",
-      "derived_from": "filters/source_files/Spitzer_080924ch2trans_sub.txt",
+      "derived_from": "responses/source_files/Spitzer_080924ch2trans_sub.txt",
       "sha256": "c1749f1742264d11288a531f308b31a0755bc1a3e7c19423e2a498e1d8f78a8d"
     },
     "source_files/Spitzer_080924ch3trans_sub.txt": {
@@ -100,7 +100,7 @@
     },
     "IRAC3.xml": {
       "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/irac/calibrationfiles/spectralresponse/080924ch3trans_sub.txt",
-      "derived_from": "filters/source_files/Spitzer_080924ch3trans_sub.txt",
+      "derived_from": "responses/source_files/Spitzer_080924ch3trans_sub.txt",
       "sha256": "b5b1527f22d251f8a32d92bbc94270aaf027e4f9aa1b296ff5d89b88b61df2b2"
     },
     "source_files/Spitzer_080924ch4trans_sub.txt": {
@@ -109,17 +109,12 @@
     },
     "IRAC4.xml": {
       "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/irac/calibrationfiles/spectralresponse/080924ch4trans_sub.txt",
-      "derived_from": "filters/source_files/Spitzer_080924ch4trans_sub.txt",
+      "derived_from": "responses/source_files/Spitzer_080924ch4trans_sub.txt",
       "sha256": "6bf9f6f1b4ca5da942119c42a398eec78aeaee5a2a4bd7adb5b1deb4ed9da3e9"
-    },
-    "source_files/IRS16_Blue_PeakUp_FilterTransmissionCurve copy.csv": {
-      "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/files/spitzer/bluePUtrans.txt",
-      "format": "user-supplied CSV",
-      "sha256": "d4de6823d66f2c6c4a4fbd9efe4ab311fb51ac637d84dd1278e9f60b728f2f84"
     },
     "IRS16.xml": {
       "url": "https://irsa.ipac.caltech.edu/data/SPITZER/docs/files/spitzer/bluePUtrans.txt",
-      "derived_from": "filters/source_files/IRS16_Blue_PeakUp_FilterTransmissionCurve copy.csv",
+      "derived_from": "responses/source_files/IRS16_Blue_PeakUp_FilterTransmissionCurve copy.csv",
       "sha256": "9893ae3d7d806c618b202cb4def08fda4bc29e6e7ab07b03b1222fdc2cdbf9d7",
       "negative_response_policy": "clip_to_zero",
       "negative_values_clipped": 79,
@@ -132,7 +127,7 @@
     },
     "CHEOPS.xml": {
       "url": "https://www.cosmos.esa.int/documents/10651/6260921/CHEOPS_bandpass.csv/",
-      "derived_from": "filters/source_files/CHEOPS_bandpass.csv",
+      "derived_from": "responses/source_files/CHEOPS_bandpass.csv",
       "sha256": "95251f11ff7199b5c2c99f4a4802309c10e3505b021d7337e2cd11b3f661aafa"
     },
     "source_files/tess-response-function-v2.0.csv": {
@@ -141,7 +136,7 @@
     },
     "TESS.xml": {
       "url": "https://heasarc.gsfc.nasa.gov/docs/tess/data/tess-response-function-v2.0.csv",
-      "derived_from": "filters/source_files/tess-response-function-v2.0.csv",
+      "derived_from": "responses/source_files/tess-response-function-v2.0.csv",
       "sha256": "d9e6148d5f67dc188c18b8dd0e8c38bbf968b7d6a275811a35f9bad030bf4bc8"
     },
     "source_files/NIRCam_GRISM_TP.csv": {
@@ -156,8 +151,8 @@
     "NIRCAM-F322W2.csv": {
       "sha256": "b98c8f755f674e037137cb35fc23f0af2e3d6997d25c67145e7cb978a8a0efb6",
       "derived_from": [
-        "filters/source_files/NRCA5_F322W2_May2024_system_throughput.txt",
-        "filters/source_files/NIRCam_GRISM_TP.csv"
+        "responses/source_files/NRCA5_F322W2_May2024_system_throughput.txt",
+        "responses/source_files/NIRCam_GRISM_TP.csv"
       ],
       "grism_column": "TP_modA_1stOrder",
       "interpolation": "linear",
@@ -179,8 +174,8 @@
     "NIRCAM-F444W.csv": {
       "sha256": "c5a8722102d5897cd254f03941259ad0de53c9138b506e171cfb305f070cd180",
       "derived_from": [
-        "filters/source_files/NRCA5_F444W_May2024_system_throughput.txt",
-        "filters/source_files/NIRCam_GRISM_TP.csv"
+        "responses/source_files/NRCA5_F444W_May2024_system_throughput.txt",
+        "responses/source_files/NIRCam_GRISM_TP.csv"
       ],
       "grism_column": "TP_modA_1stOrder",
       "interpolation": "linear",
@@ -194,6 +189,103 @@
         5.03
       ],
       "response": "filter system throughput times grism; no wavelength weighting or normalization"
+    },
+    "source_files/cfh8204.dat": {
+      "url": "https://www.cfht.hawaii.edu/Instruments/Filters/curves/cfh8204.dat",
+      "sha256": "79cfd877d3af91436afa95b7dcc84892740ae5a941ca92a0465a266151ec5a45",
+      "origin": "user-supplied file; URL identified from official documentation",
+      "wavelength_unit": "nm",
+      "transmission_unit": "percent"
+    },
+    "source_files/WIRCamOpticsResponseCurve.xls": {
+      "url": "https://www.cfht.hawaii.edu/Instruments/Imaging/WIRCam/pics.WIRCam/WIRCamOpticsResponseCurve.xls",
+      "sha256": "8fbb94fef1959c67173cdbd54c7d1b8c1f8571175bd05f2ae7e5c0b4efff28f1",
+      "origin": "user-supplied file; URL identified from official documentation",
+      "sheet": "Feuil1",
+      "wavelength_unit": "um",
+      "column": "Total",
+      "transmission_unit": "fraction",
+      "excluded_components": [
+        "filter",
+        "detector QE",
+        "primary mirror",
+        "tip-tilt plate"
+      ]
+    },
+    "source_files/mktrans_zm_16_15.dat": {
+      "url": "https://www2.gemini.edu/sciops/ObsProcess/obsConstraints/atm-models/mktrans_zm_16_15.dat",
+      "sha256": "adcc8d81c74b0bbd467c9b7355743b5f0b17270cd1c5e82f68a9588d32ed2e71",
+      "origin": "user-supplied file; URL identified from official documentation",
+      "wavelength_unit": "um",
+      "transmission_unit": "fraction",
+      "airmass": 1.5,
+      "precipitable_water_vapor_mm": 1.6,
+      "model": "ATRAN",
+      "reference": "Lord, S. D. (1992), NASA Technical Memorandum 103957; acknowledge Gemini Observatory",
+      "documentation_url": "https://www2.gemini.edu/observing/telescopes-and-sites/sites"
+    },
+    "WIRCAM-CH4off.csv": {
+      "sha256": "a5c7f988c64c5e08cb0ecaa7906a361f8e026cac66542e0e421dc150bf011029",
+      "derived_from": [
+        "responses/source_files/cfh8204.dat",
+        "responses/source_files/WIRCamOpticsResponseCurve.xls",
+        "responses/source_files/mktrans_zm_16_15.dat"
+      ],
+      "created_date": "2026-11-30",
+      "processing_script": "build_wircam_ch4_off.py",
+      "response": "T_filter * T_optics_Total * T_atmosphere * mirror_reflectivity * detector_QE; no normalization or wavelength weighting",
+      "central_wavelength_um": 1.58,
+      "central_wavelength_reference": "https://www.cfht.hawaii.edu/Instruments/Filters/wircam.html",
+      "constants_reference": "https://www.cfht.hawaii.edu/Instruments/Imaging/WIRCam/WIRCamThroughput.html",
+      "mirror_reflectivity": {
+        "method": "piecewise linear interpolation at central wavelength",
+        "anchor_wavelengths_um": [
+          1.02,
+          1.253,
+          1.631,
+          2.146
+        ],
+        "anchor_values": [
+          0.91,
+          0.92,
+          0.94,
+          0.96
+        ],
+        "value": 0.9373015873015873
+      },
+      "detector_QE": {
+        "method": "linear interpolation at central wavelength",
+        "anchor_wavelengths_um": [
+          1.253,
+          2.146
+        ],
+        "anchor_values": [
+          0.759,
+          0.815
+        ],
+        "value": 0.7795061590145577,
+        "source_uncertainty_note": "CFHT quotes uncertainties as high as 15% for detector QE"
+      },
+      "constant_product": 0.7306323601557084,
+      "interpolation": "linear for each input curve before multiplication",
+      "output_grid": "sorted union of source wavelengths within filter scan, rounded to 12 decimal places in um to merge floating-point duplicates; preserves atmospheric sampling",
+      "output_range_um": [
+        1.5092,
+        1.668
+      ],
+      "samples": 7969,
+      "boundary_policy": "No extrapolation, padding, clipping, or forced zero endpoints. Unmeasured filter wings unknown; restrict use to tabulated range.",
+      "tip_tilt_plate": "Not included: no transmission supplied.",
+      "csv_columns": [
+        "wavelength_um",
+        "response"
+      ],
+      "response_type": "photon"
+    },
+    "WIRCAM-CH4off.xml": {
+      "sha256": "dda71b660800a16cd56618b78a222a4080fb7396089b2496ba44048cf9849189",
+      "derived_from": "responses/WIRCAM-CH4-OFF.csv",
+      "format": "VOTable 1.1; same unweighted response, wavelengths in Angstrom"
     }
   }
 }

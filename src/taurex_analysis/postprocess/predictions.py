@@ -24,9 +24,9 @@ def process(source, output, options=None):
     photometry = model.photometry if atmospheric else model
     bands = list(dict.fromkeys([r['band'] for r in rows]+options.get('bands', [])))
     for band in bands:
-        if band not in model.filters:
+        if band not in model.band_integrals:
             raise ValueError(f'Unknown prediction band: {band}')
-        wave = model.filters[band][0]
+        wave = model.band_integrals[band][0]
         if atmospheric and (wave[0] < model.wavelength[0] or wave[-1] > model.wavelength[-1]):
             raise ValueError(f'Atmospheric coverage insufficient: {band}')
     wl = model.wavelength if atmospheric else np.geomspace(*options.get('wavelength_um', [.3, 25, 2000]))
@@ -47,7 +47,7 @@ def process(source, output, options=None):
         fluxes.append(flux)
         spectra.append(model.spectrum(wl)*1e6)
         depths.append([model.band_depth(b)*1e6 for b in bands])
-        band_temperatures.append([band_brightness_temperature(d*1e-6, photometry.radius_ratio, model.filters[b]) for b,d in zip(bands,depths[-1])])
+        band_temperatures.append([band_brightness_temperature(d*1e-6, photometry.radius_ratio, model.band_integrals[b]) for b,d in zip(bands,depths[-1])])
         if atmospheric:
             temperatures.append(model.atmosphere.temperatureProfile.copy())
         if i % 100 == 0:
@@ -67,7 +67,7 @@ def process(source, output, options=None):
     measurement_tb = []
     for row in rows:
         values = [row['depth_ppm']-row['sigma_ppm'],row['depth_ppm'],row['depth_ppm']+row['sigma_ppm']]
-        measurement_tb.append([row['wavelength_um'], *[band_brightness_temperature(d*1e-6,measurement_radius,model.filters[row['band']]) for d in values]])
+        measurement_tb.append([row['wavelength_um'], *[band_brightness_temperature(d*1e-6,measurement_radius,model.band_integrals[row['band']]) for d in values]])
     products = dict(wavelength_um=wl, flux_quantiles=flux_q, sed_quantiles=sed_q,
         band_quantiles=band_q, tb_quantiles=tb_q, band_tb_quantiles=band_tb_q,
         bands=bands, star_surface_flux=model.stellar_flux(wl), measurement_tb=measurement_tb,

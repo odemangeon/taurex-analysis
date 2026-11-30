@@ -18,7 +18,7 @@ python -m taurex_analysis prepare-stellar planets/MyPlanet/inputs
 Only `stellar.json` is required beforehand. The command creates or updates the
 stellar entries in `manifest.json`, preserving other unrelated entries. 
 
-This command used the PHOENIX spectra grid and interpolate over it to produce a spectrum of the specified stellar parameters.
+This command uses the PHOENIX spectra grid and interpolate over it to produce a spectrum of the specified stellar parameters.
 
 ## Grid discovery and interpolation
 
@@ -79,7 +79,7 @@ bad models or bypass this check to cover more stars.
 Source wavelength grids can differ. Preparation uses their union **restricted
 to their common wavelength coverage**, interpolating each spectrum linearly onto
 that grid without wavelength extrapolation. Consequently, the output coverage
-can change with the chosen corners. Check that it covers your filter responses
+can change with the chosen corners. Check that it covers your instrument responses
 and requested spectral predictions before running a retrieval.
 
 ## Saved files, cache and provenance

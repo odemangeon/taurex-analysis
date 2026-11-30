@@ -1,9 +1,9 @@
-"""Normalize filter responses and draw labeled bandpass backgrounds."""
+"""Normalize instrument responses and draw labeled instrument-response backgrounds."""
 from pathlib import Path
 import numpy as np
 
 
-def plot_bandpass_background(ax, responses, names, colors, *, labels=True,
+def plot_response_background(ax, responses, names, colors, *, labels=True,
                              band_parents=None, parent_responses=None, parent_colors=None):
     """Draw response curves, shading and optional names on a secondary y axis.
     
@@ -26,7 +26,7 @@ def plot_bandpass_background(ax, responses, names, colors, *, labels=True,
     ax.patch.set_visible(False)
     response_ax.set_ylim(0, 1.25)
     response_ax.set_yticks([0, .5, 1])
-    response_ax.set_ylabel('Normalized bandpass response', color='0.5')
+    response_ax.set_ylabel('Normalized instrument response', color='0.5')
     response_ax.tick_params(axis='y', colors='0.5', labelsize=8)
     band_parents = band_parents or {}
     parent_responses = parent_responses or {}
@@ -56,9 +56,9 @@ def create_norm_reponse_and_center_wl(band_names, model_responses, inputs):
     """Return normalized response curves and response-weighted wavelength centers.
     
     Args:
-        band_names: Ordered filter or spectral-bin names.
+        band_names: Ordered response or spectral-bin names.
         model_responses: Mapping to (wavelength_um, response) arrays, or None.
-        inputs: Input directory containing filters/<name>.csv; used only when
+        inputs: Input directory containing responses/<name>.csv; used only when
             model_responses is None.
     
     Returns:
@@ -70,7 +70,7 @@ def create_norm_reponse_and_center_wl(band_names, model_responses, inputs):
         if model_responses is not None:
             wave, response = model_responses[name]
         else:
-            wave, response = np.loadtxt(Path(inputs)/'filters'/f'{name}.csv',
+            wave, response = np.loadtxt(Path(inputs)/'responses'/f'{name}.csv',
                                         delimiter=',', skiprows=1).T
         responses[name] = wave, response / response.max()
         centers[name] = np.trapezoid(wave*response, wave) / np.trapezoid(response, wave)

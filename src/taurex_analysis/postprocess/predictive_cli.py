@@ -65,7 +65,7 @@ def main(argv=None):
     samples, weights, names = saved['samples'], saved['weights'], saved['names'].tolist()
     checked = provenance.get('physical_inputs', provenance.get('sha256', {}))
     for band in bands:
-        if band not in model.filters:
+        if band not in model.band_integrals:
             raise ValueError(f'Unknown prediction band: {band}')
     keep = weights > 0
     samples, weights = samples[keep], weights[keep] / weights[keep].sum()

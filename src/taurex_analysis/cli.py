@@ -33,11 +33,11 @@ def main(argv=None):
     plot.add_argument('--config',type=Path,help='Plotting settings JSON')
     stellar=commands.add_parser('prepare-stellar', help='Prepare the supported PHOENIX spectrum only')
     stellar.add_argument('inputs', type=Path)
-    filters=commands.add_parser('prepare-filters', help='Register responses from a published bundle')
-    filters.add_argument('inputs', type=Path)
-    filters.add_argument('--library', type=Path, required=True)
-    filters.add_argument('--bands', nargs='+', required=True, help='Exact response names, not groups')
-    publish=commands.add_parser('publish-filters',help='Publish an immutable shared response bundle')
+    responses=commands.add_parser('prepare-responses', help='Register responses from a published bundle')
+    responses.add_argument('inputs', type=Path)
+    responses.add_argument('--library', type=Path, required=True)
+    responses.add_argument('--bands', nargs='+', required=True, help='Exact response names, not groups')
+    publish=commands.add_parser('publish-responses',help='Publish an immutable shared response bundle')
     publish.add_argument('inputs',type=Path)
     publish.add_argument('--library',type=Path,required=True)
     for command in dispatch:
@@ -71,16 +71,16 @@ def main(argv=None):
         from .postprocess.predictions import process
         options=json.loads(args.config.read_text()) if args.config else {}
         output=process(args.results,args.output,options)
-    elif args.command=='publish-filters':
-        from .data.filter_library import publish
+    elif args.command=='publish-responses':
+        from .data.response_library import publish
         output=publish(args.inputs,args.library)
     elif args.command=='prepare-stellar':
         from .data.stellar import prepare_stellar
         prepare_stellar(args.inputs)
         output=args.inputs
-    elif args.command=='prepare-filters':
-        from .data.filter_library import prepare_filter_manifest
-        output=prepare_filter_manifest(args.inputs, args.library, args.bands)
+    elif args.command=='prepare-responses':
+        from .data.response_library import prepare_response_manifest
+        output=prepare_response_manifest(args.inputs, args.library, args.bands)
     else:
         from .plotting.runner import plot
         output=plot(args.analysis,args.output,config=json.loads(args.config.read_text()) if args.config else None)

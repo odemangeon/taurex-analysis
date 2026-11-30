@@ -6,8 +6,8 @@ from taurex_analysis.data.measurements import read_measurements, read_selection
 from taurex_analysis.data.observations import Photometry
 
 class ThermalModel(PhotometricModel):
-    def __init__(self, rows, inputs, filters_path=None):
-        super().__init__(rows, inputs, 'BlackbodyPhotometry', filters_path=filters_path)
+    def __init__(self, rows, inputs, responses_path=None):
+        super().__init__(rows, inputs, 'BlackbodyPhotometry', responses_path=responses_path)
         self.temperature = 1800.
 
     def surface_flux(self, wavelength):
@@ -23,7 +23,7 @@ class ThermalModel(PhotometricModel):
         self.temperature = value
 
     def band_depth(self, name):
-        wl, weight, denominator = self.filters[name]
+        wl, weight, denominator = self.band_integrals[name]
         return self.radius_ratio**2 * np.trapezoid(blackbody(wl, self.temperature)*weight, wl) / denominator
 
     def spectrum(self, wavelength):

@@ -11,14 +11,14 @@ def physical_paths(config, model):
     from taurex_analysis.data.stellar_inputs import metadata_path
     paths = [metadata_path(inputs)] + [inputs/name for name in ('manifest.json', 'stellar_spectrum.npz')]
     paths += [Path(config['measurements'])]
-    from taurex_analysis.data.filter_library import response_directory
-    filters = response_directory(inputs, config.get('filters_path'))
+    from taurex_analysis.data.response_library import response_directory
+    responses = response_directory(inputs, config.get('responses_path'))
     manifest = json.loads((inputs/'manifest.json').read_text())
-    paths += [filters/f'{name}.csv' for name in manifest['filters']]
-    if (filters/'library.json').exists():
-        paths.append(filters/'library.json')
-        library = json.loads((filters/'library.json').read_text())
-        paths += [filters/name for name in library['files']]
+    paths += [responses/f'{name}.csv' for name in manifest['responses']]
+    if (responses/'library.json').exists():
+        paths.append(responses/'library.json')
+        library = json.loads((responses/'library.json').read_text())
+        paths += [responses/name for name in library['files']]
     if 'spectral_bins' in manifest:
         paths.append(inputs/manifest['spectral_bins'])
     if hasattr(model, 'opacity_files'):

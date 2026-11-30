@@ -3,10 +3,10 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from .filter_library import response_directory, validate
+from .response_library import response_directory, validate, validate_response_type
 
 class PhotometryContext:
-    def __init__(self, rows, inputs, filters_path=None):
+    def __init__(self, rows, inputs, responses_path=None):
         self.inputs = Path(inputs)
         from .stellar_inputs import read_metadata
         self.system, metadata_key = read_metadata(self.inputs)
@@ -20,18 +20,18 @@ class PhotometryContext:
         star = np.load(self.inputs / 'stellar_spectrum.npz')
         self.star_wl = star['wavelength_um']
         self.star_flux = star['surface_flux_W_m2_um']
-        self.filters_path = response_directory(self.inputs, filters_path)
-        library_file = self.filters_path/'library.json'
+        self.responses_path = response_directory(self.inputs, responses_path)
+        library_file = self.responses_path/'library.json'
         if library_file.exists():
-            library = validate(self.filters_path)
-            for name, meta in manifest['filters'].items():
-                if library['filters'].get(name) != meta:
-                    raise ValueError(f'Filter metadata differs from input manifest: {name}')
-        self.filters = {}
+            library = validate(self.responses_path)
+            for name, meta in manifest['responses'].items():
+                if library['responses'].get(name) != meta:
+                    raise ValueError(f'Response metadata differs from input manifest: {name}')
+        self.band_integrals = {}
         responses = {}
         self.band_parents = {}
-        for name, meta in manifest['filters'].items():
-            wl, response = np.loadtxt(self.filters_path / f'{name}.csv', delimiter=',', skiprows=1).T
+        for name, meta in manifest['responses'].items():
+            wl, response = np.loadtxt(self.responses_path / f'{name}.csv', delimiter=',', skiprows=1).T
             if (not np.all(np.isfinite(wl)) or not np.all(np.isfinite(response))
                     or np.any(np.diff(wl) <= 0) or np.any(response < 0) or not np.any(response > 0)):
                 raise ValueError(f'Invalid response: {name}')
@@ -66,16 +66,15 @@ class PhotometryContext:
             # Union retains stellar absorption structure AND response breakpoints.
             grid = np.unique(np.r_[wl, self.star_wl[(self.star_wl > wl[0]) & (self.star_wl < wl[-1])]])
             weight = np.interp(grid, wl, response)
-            if meta['detector_type'] == 1:
+            response_type = validate_response_type(meta)
+            if response_type == 'photon':
                 weight *= grid  # photon counting: lambda/(hc), common constants cancel
-            elif meta['detector_type'] != 0:
-                raise ValueError('Unsupported detector type')
             denom = np.trapezoid(self.stellar_flux(grid)*weight, grid)
             if not np.isfinite(denom) or denom <= 0:
                 raise ValueError('Invalid integrated stellar flux')
-            self.filters[name] = grid, weight, denom
+            self.band_integrals[name] = grid, weight, denom
         for row in rows:
-            if row['band'] not in self.filters:
+            if row['band'] not in self.band_integrals:
                 raise ValueError(f"Missing response for {row['band']}")
 
     def stellar_flux(self, wavelength):

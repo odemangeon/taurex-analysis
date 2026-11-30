@@ -50,12 +50,12 @@ def build(config, rows=None):
     spec = config['model']
     if spec['family'] == 'blackbody':
         from taurex_analysis.models.blackbody import ThermalModel
-        model = ThermalModel(rows, config['inputs'], filters_path=config.get('filters_path'))
+        model = ThermalModel(rows, config['inputs'], responses_path=config.get('responses_path'))
         for name, value in spec.get('fixed', {}).items():
             model.fitting_parameters()[name][3](value)
     else:
         from taurex_analysis.models.atmosphere import AtmosphericPhotometry
-        model = AtmosphericPhotometry(rows, spec['settings'], config['inputs'], stride=config.get('opacity_stride', 1), filters_path=config.get('filters_path'))
+        model = AtmosphericPhotometry(rows, spec['settings'], config['inputs'], stride=config.get('opacity_stride', 1), responses_path=config.get('responses_path'))
     from taurex_analysis.config import radius_ratio_value
     photometry = model.photometry if spec['family'] == 'atmosphere' else model
     photometry.radius_ratio = radius_ratio_value(config)

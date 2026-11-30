@@ -1,5 +1,5 @@
 {
-  "bandpass_colors": {
+  "response_colors": {
     "IRAC1": "#0072B2",
     "IRAC2": "#E69F00",
     "IRAC3": "#009E73",

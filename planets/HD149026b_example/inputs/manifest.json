@@ -9,41 +9,34 @@
       "sha256": "53f61e80f0baa16ff0d29cce38474b1916aeec9e5de6e1ec5b961d9a90c41aa4"
     }
   },
-  "filters": {
+  "responses": {
     "IRAC1": {
       "id": "Spitzer/IRAC.ch1.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC2": {
       "id": "Spitzer/IRAC.ch2.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC3": {
       "id": "Spitzer/IRAC.ch3.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRAC4": {
       "id": "Spitzer/IRAC.ch4.080924.subarray",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "IRS16": {
       "id": "Spitzer/IRS.Blue.PeakUp.2V",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "CHEOPS": {
       "id": "ESA/CHEOPS.band",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     },
     "TESS": {
       "id": "NASA/TESS.v2.0",
-      "detector_type": 1,
-      "weighting": "photon"
+      "response_type": "photon"
     }
   },
   "phoenix_interpolation": {

@@ -52,7 +52,7 @@ def load_run(source, *, verify_inputs=True):
         summary = json.loads((source/'summary.json').read_text())
         rows = summary['selected_measurements']
         physical = {p:h for p,h in provenance['sha256'].items()
-            if Path(p).suffix in ('.h5','.hdf5','.cia','.dat') or Path(p).parent.name == 'filters'
+            if Path(p).suffix in ('.h5','.hdf5','.cia','.dat') or Path(p).parent.name == 'responses'
             or Path(p).name in ('system.json','manifest.json','stellar_spectrum.npz','measurements.csv')}
         if verify_inputs:
             verify(physical)

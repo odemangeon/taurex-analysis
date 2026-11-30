@@ -4,7 +4,7 @@ Start with a new directory such as `planets/MyPlanet/`. Run commands below from
 the repository root. Assuming that you have all the required [opacity sources](external-data.md), the independent steps are: 
 1. create the input layout,
 2. Create the stellar spectrum,
-3. Create or select the filters bundle,
+3. Create or select the responses bundle,
 4. Create the measurements file and spectral bin definitions,
 5. Configure the retrieval model and parameters.
 
@@ -20,16 +20,15 @@ The required runtime inputs are:
 
 | File | Purpose |
 | --- | --- |
-| `inputs/stellar.json` | Stellar parameters and source references |
-| `inputs/stellar_spectrum.npz` | Stellar wavelength and surface-flux arrays |
-| `inputs/manifest.json` | Matching stellar snapshot and response detector metadata |
-| `inputs/measurements.csv` | Eclipse depths and uncertainties |
-| `experiments/retrieval.json` | Model, priors, sampler, input paths and measurement selection |
-
-A published filter bundle is also required; it is shared
-outside the planet directory and its location is tracked through`filters_path` in  `experiments/retrieval.json`. A spectral-bin table is
-needed only for response-integrated spectral bins. Analysis and plotting JSON
-files are optional, but useful for reproducible choices.
+| `inputs/stellar.json` | Stellar parameters and source references. The exact name of this file can be changed and several such files can exist in this folder. |
+| `inputs/stellar_spectrum.npz` | Stellar wavelength and surface-flux arrays. Only the file with this exact name will be used. |
+| `inputs/manifest.json` | Matching stellar snapshot and response response metadata. Only on such file with the exact name should exist. |
+| `inputs/measurements.csv` | Eclipse depths and uncertainties. |
+| `experiments/retrieval.json` | Model, priors, sampler, input paths and measurement selection. The exact name of this file can be changed and several such files can exist in this folder. |
+| `resources/responses/responses-4524334a20052a2c` | Instruments response bundle |
+| `inputs/instrumentX_spectral_bins.csv` | A spectral-bin table is needed only for response-integrated spectral bins |
+| `analyses/analysis_config.json` | (Optional) Configuration for some of the post-processing analyses. The exact name of this file can be changed and several such files can exist in this folder.  |
+| `plots/plot_config.json` | (Optional) Configuration for some of the plots. The exact name of this file can be changed and several such files can exist in this folder. |
 
 The process to create these files is described in the next steps.
 
@@ -39,27 +38,26 @@ You need to prepare/create the stellar spectrum and fill in the associated stell
 You can do that manually or via a automatised workflow. The procedure to do so is described here: [input stellar spectrum](stellar-spectrum.md).
 Do not use the example's spectrum for an unrelated star.
 
-## 3. Create or select the filter response bundle
+## 3. Create or select the instrument responses bundle
 
-Choose an existing bundle, or create one following [filter library](filters.md).
-Register the required photometric bands or spectral parent responses:
+Choose an existing bundle, or create one following [instruments library](responses.md).
+Then you need to egister the required photometric bands or spectral parent responses:
 
 ```bash
-python -m taurex_analysis prepare-filters planets/MyPlanet/inputs \
-  --library resources/filters/responses-ba0a74ab22aaad5d \
+python -m taurex_analysis prepare-responses planets/MyPlanet/inputs \
+  --library resources/responses/responses-4524334a20052a2c \
   --bands IRAC1 IRAC2
 ```
 
-This validates the bundle hashes, response CSVs and detector conventions, then
-copies the selected entries from `library.json` into the `inputs/manifest.json`'s
-`filters` object. It preserves other manifest entries. Existing
-filter entries remain and must also match this bundle; remove unwanted entries
+This validates the bundle hashes, response CSVs and response conventions, then
+copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. Existing
+response entries remain and must also match this bundle; remove unwanted entries
 explicitly when changing the response set.
 
 Use exact response names here (not measurement groups, see measurements file section below). 
-This command does not download or generate  curves and does not copy the bundle into the planet folder.
-Missing responses are errors. Include bands you intend to predict as well as
-those you fit. The stellar spectrum must cover all registered responses.
+This command does not download or generate curves and does not copy the bundle into the planet folder.
+Missing responses are errors. Include bands you intend to predict as well as those you fit.
+The stellar spectrum must cover all registered responses.
 
 ## 4. Write the measurements file and spectral bin definitions
 
@@ -78,7 +76,7 @@ likelihood assumes independent Gaussian errors.
 
 An experiment's `selection` matches a row's `band` or its `group`. An explicit
 selection takes precedence over the catalog's `enabled` flag. For photometry,
-`band: IRAC1` maps to manifest entry `filters.IRAC1` and bundle file `IRAC1.csv`.
+`band: IRAC1` maps to manifest entry `responses.IRAC1` and bundle file `IRAC1.csv`.
 For spectral bins it maps through the bin table to a parent response.
 
 
@@ -97,7 +95,7 @@ cp planets/HD149026b_example/experiments/blackbody_fullSpitzer.json \
 ```
 
 Edit `planet`, `selection`, priors and model settings for your target. Set
-`inputs` to `../inputs` and `filters_path` to your selected bundle, relative to
+`inputs` to `../inputs` and `responses_path` to your selected bundle, relative to
 the experiment JSON. The default catalog is `inputs/measurements.csv`; an explicit
 `measurements` path can select another file. Only parameters listed in `priors`
 are fitted. In particular, replace the example radius-ratio prior with your

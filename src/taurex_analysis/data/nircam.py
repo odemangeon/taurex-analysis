@@ -27,10 +27,10 @@ def validate_curve(data):
 
 
 def prepare_nircam(manifest, root, literature):
-    from .filter_library import refuse_linked_outputs
-    refuse_linked_outputs(Path(root)/'filters')
+    from .response_library import refuse_linked_outputs
+    refuse_linked_outputs(Path(root)/'responses')
     root = Path(root)
-    source_dir = root / 'filters' / 'source_files'
+    source_dir = root / 'responses' / 'source_files'
     grism_path = source_dir / 'NIRCam_GRISM_TP.csv'
     grism = np.loadtxt(grism_path, delimiter=',', skiprows=2, usecols=(0, 1))
     validate_curve(grism)
@@ -40,7 +40,7 @@ def prepare_nircam(manifest, root, literature):
     bins = []
 
     def record(path, **metadata):
-        manifest['files'][str(path.relative_to(root))] = {
+        manifest.setdefault('preparation_metadata', {})[str(path.relative_to(root))] = {
             'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **metadata}
 
     record(grism_path, column='TP_modA_1stOrder', format='user-supplied CSV')
@@ -75,7 +75,7 @@ def prepare_nircam(manifest, root, literature):
                       * linear_extrapolate(grid, grism[:, 0], grism[:, 1]))
         combined = np.column_stack((grid, throughput))
         validate_curve(combined)
-        path = root / 'filters' / f'{parent}.csv'
+        path = root / 'responses' / f'{parent}.csv'
         np.savetxt(path, combined, delimiter=',', header='wavelength_um,response', comments='')
         record(path, derived_from=[str(p.relative_to(root)) for p in (source, grism_path)],
                grism_column='TP_modA_1stOrder', interpolation='linear',
@@ -83,17 +83,17 @@ def prepare_nircam(manifest, root, literature):
                grism_measured_range_um=[float(grism[0, 0]), float(grism[-1, 0])],
                output_range_um=[lo, hi],
                response='filter system throughput times grism; no wavelength weighting or normalization')
-        manifest['filters'][parent] = {
+        manifest['responses'][parent] = {
             'id': f'JWST/NIRCam.NRCA5.{filt}.grismA.order1',
-            'detector_type': 1, 'weighting': 'photon'}
+            'response_type': 'photon'}
 
-    path = root / 'filters' / 'NIRCAM_bins.csv'
+    path = root / 'responses' / 'NIRCAM_bins.csv'
     with path.open('w', newline='') as handle:
         writer = csv.DictWriter(handle, fieldnames=['band', 'parent_response', 'lower_um', 'upper_um'])
         writer.writeheader()
         writer.writerows(bins)
     record(path, derived_from=str(literature.relative_to(root)),
            boundaries='midpoints within each filter; outer edges use half the adjacent spacing; inferred, not published')
-    manifest['spectral_bins'] = 'filters/NIRCAM_bins.csv'
+    manifest['spectral_bins'] = 'responses/NIRCAM_bins.csv'
 
 

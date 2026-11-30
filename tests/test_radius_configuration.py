@@ -40,7 +40,7 @@ def test_measurement_temperature_uses_experiment_radius(tmp_path, free):
     with np.load(output/'posterior_predictions.npz') as data:
         for row, values in zip(problem.rows, data['measurement_tb']):
             expected = band_brightness_temperature(row['depth_ppm']*1e-6, .08,
-                                                   problem.model.filters[row['band']])
+                                                   problem.model.band_integrals[row['band']])
             assert values[2] == pytest.approx(expected)
         # Blackbody model brightness remains 1800 K with either fitted or fixed radius.
         np.testing.assert_allclose(data['band_tb_quantiles'], 1800., atol=1e-5)

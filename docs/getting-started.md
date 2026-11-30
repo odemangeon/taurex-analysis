@@ -39,20 +39,20 @@ With an installed package, `taurex-analysis` is equivalent to
   cross-sections and CIA tables. Follow [external opacity data](external-data.md)
   to obtain compatible tables and configure their locations. Skip this for the
   blackbody example.
-- **Filter responses:** the reference bundle is included in the repository under
-  `resources/filters/`; no additional download is needed for this example. For
-  other instruments, obtain their response data and follow [filter library](filters.md).
+- **Instrument responses:** the reference bundle is included in the repository under
+  `resources/responses/`; no additional download is needed for this example. For
+  other instruments, obtain their response data and follow [response library](responses.md).
 - **Stellar spectrum and measurements:** the example includes prepared inputs.
   For your own target, follow [a new planet from scratch](new-planet.md).
 
 ## Run the included HD149026b example
 
 `planets/HD149026b_example/` is a repository-tracked, self-contained set of planet
-inputs and configurations that references the repository filter bundle. It fits
+inputs and configurations that references the repository response bundle. It fits
 a blackbody to the five Spitzer measurements and adds CHEOPS/TESS predictions.
 It needs no personal filesystem paths, legacy planet folders or preparation run.
 The supplied stellar spectrum and response approximations are described in the
-[input stellar spectrum](stellar-spectrum.md) and [filter catalog](filter-catalog.md).
+[input stellar spectrum](stellar-spectrum.md) and [response catalog](response-catalog.md).
 
 Run all commands from the repository root. First check the initial model:
 
@@ -81,7 +81,7 @@ python -m taurex_analysis plot analyses/HD149026b_example/v01 \
 
 The last command writes figures under `analyses/HD149026b_example/v01/figures/`.
 See [results and provenance](results.md) for the saved products and
-[plot configuration](plotting.md) for bandpass colors.
+[plot configuration](plotting.md) for response colors.
 
 ### Run everything in one command
 

@@ -4,9 +4,9 @@ from taurex.core import fitparam
 from taurex_analysis.data.photometry import PhotometryContext
 
 class PhotometricModel(ForwardModel, PhotometryContext):
-    def __init__(self, rows, inputs, name='Photometry', filters_path=None):
+    def __init__(self, rows, inputs, name='Photometry', responses_path=None):
         ForwardModel.__init__(self, name)
-        PhotometryContext.__init__(self, rows, inputs, filters_path=filters_path)
+        PhotometryContext.__init__(self, rows, inputs, responses_path=responses_path)
 
     @fitparam(param_name='radius_ratio', param_latex=r'R_p/R_\star', default_fit=True, default_bounds=[0.04, 0.07])
     def size_ratio(self):

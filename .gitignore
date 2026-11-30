@@ -19,6 +19,10 @@ planets/*
 HD149026b/
 runs/
 analyses/
+resources/responses/*
+!resources/responses/README.md
+!resources/responses/responses-51a4ad80990db25b
+!resources/responses/responses-d481bfb849fbaf50
 
 # Operating-system files
 .DS_Store

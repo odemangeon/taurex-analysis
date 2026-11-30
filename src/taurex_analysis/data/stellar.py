@@ -131,7 +131,7 @@ def prepare_stellar(root):
         raise ValueError('Invalid interpolated PHOENIX spectrum')
     manifest['stellar'] = config
     manifest.pop('system', None)
-    manifest.setdefault('filters', {})
+    manifest.setdefault('responses', {})
     files = manifest.setdefault('files', {})
     # Remove obsolete stellar sources from active provenance, retaining cached bytes.
     for name in list(files):

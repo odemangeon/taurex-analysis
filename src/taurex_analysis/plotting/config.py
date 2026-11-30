@@ -1,4 +1,4 @@
-"""Validate plotting configuration and resolve consistent bandpass colors."""
+"""Validate plotting configuration and resolve consistent response colors."""
 from matplotlib.colors import is_color_like
 from .common import plt
 
@@ -7,18 +7,18 @@ def validate(config):
     """Validate presentation settings and return the supplied configuration.
     
     Args:
-        config: Dictionary containing an optional bandpass_colors name-to-color mapping.
+        config: Dictionary containing an optional response_colors name-to-color mapping.
     
     Raises:
         ValueError: Unknown settings or invalid Matplotlib colors are supplied."""
-    if not isinstance(config, dict) or set(config) - {'bandpass_colors'}:
-        raise ValueError('Plot config accepts only bandpass_colors')
-    colors = config.get('bandpass_colors', {})
+    if not isinstance(config, dict) or set(config) - {'response_colors'}:
+        raise ValueError('Plot config accepts only response_colors')
+    colors = config.get('response_colors', {})
     if not isinstance(colors, dict):
-        raise ValueError('bandpass_colors must map names to colors')
+        raise ValueError('response_colors must map names to colors')
     for name, color in colors.items():
         if not isinstance(name, str) or not is_color_like(color):
-            raise ValueError(f'Invalid bandpass color for {name!r}: {color!r}')
+            raise ValueError(f'Invalid response color for {name!r}: {color!r}')
     return config
 
 
@@ -28,10 +28,10 @@ def resolve_colors(bands, rows=(), config=None):
     Args:
         bands: Ordered band IDs to color.
         rows: Measurement dictionaries providing band, group and optional parent_response.
-        config: Optional plotting configuration with bandpass_colors overrides.
+        config: Optional plotting configuration with response_colors overrides.
     
     Exact IDs override groups, then parent responses, then the default palette."""
-    mapping = validate(config or {}).get('bandpass_colors', {})
+    mapping = validate(config or {}).get('response_colors', {})
     rows = {r['band']: r for r in rows}
     result = {}
     for i, band in enumerate(bands):

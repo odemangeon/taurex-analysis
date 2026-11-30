@@ -29,7 +29,7 @@ def test_missing_configuration_has_actionable_error(tmp_path,monkeypatch):
 
 def test_clone_blackbody_has_no_external_filter_or_historical_dependency(tmp_path,monkeypatch):
     shutil.copytree(ROOT/'planets',tmp_path/'planets',symlinks=True)
-    shutil.copytree(ROOT/'resources/filters',tmp_path/'resources/filters')
+    shutil.copytree(ROOT/'resources/responses',tmp_path/'resources/responses')
     monkeypatch.chdir(tmp_path)
     config=load(tmp_path/'planets/HD149026b/experiments/blackbody_IRAC2.json')
     model=build(config).model

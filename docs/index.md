@@ -12,7 +12,7 @@ The workflow separates three operations:
 Start with [installation and execution](getting-started.md), then consult
 [experiment configuration](configuration.md) and the
 [parameter reference](parameters.md). Input setup is documented separately in
-[filter library](filters.md), [input stellar spectrum](stellar-spectrum.md), and
+[response library](responses.md), [input stellar spectrum](stellar-spectrum.md), and
 [external opacity data](external-data.md).
 
 ## What is implemented

@@ -13,6 +13,8 @@ def load(path):
 
 def resolve(config, base):
     config = deepcopy(config)
+    if 'filters_path' in config:
+        raise ValueError('Use responses_path; filters_path is no longer supported')
     base = Path(base)
     def absolute(value):
         path = Path(value).expanduser()
@@ -22,8 +24,8 @@ def resolve(config, base):
     if config.get('model', {}).get('family') not in ('blackbody', 'atmosphere'):
         raise ValueError('Model family must be blackbody or atmosphere')
     config['inputs'] = absolute(config['inputs'])
-    if 'filters_path' in config:
-        config['filters_path'] = absolute(config['filters_path'])
+    if 'responses_path' in config:
+        config['responses_path'] = absolute(config['responses_path'])
     config['measurements'] = absolute(config.get('measurements', str(Path(config['inputs'])/'measurements.csv')))
     if not config.get('selection') or not all(isinstance(s, str) for s in config['selection']):
         raise ValueError('selection must contain measurement IDs or groups')

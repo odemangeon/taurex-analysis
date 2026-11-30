@@ -5,8 +5,8 @@ from urllib.request import urlopen
 import xml.etree.ElementTree as ET
 import numpy as np
 
-FILTERS = {f"IRAC{i}": f"Spitzer/IRAC.ch{i}.080924.subarray" for i in range(1, 5)}
-FILTERS.update({
+RESPONSES = {f"IRAC{i}": f"Spitzer/IRAC.ch{i}.080924.subarray" for i in range(1, 5)}
+RESPONSES.update({
            "IRS16": "Spitzer/IRS.Blue.PeakUp.2V", "CHEOPS": "ESA/CHEOPS.band",
            "TESS": "NASA/TESS.v2.0"})
 TESS_URL = 'https://heasarc.gsfc.nasa.gov/docs/tess/data/tess-response-function-v2.0.csv'
@@ -103,7 +103,7 @@ def write_photon_response(path, files, source, url, band, data, description,
     xml_root = ET.Element('VOTABLE', version='1.1')
     table = ET.SubElement(ET.SubElement(xml_root, 'RESOURCE', type='results'), 'TABLE')
     ET.SubElement(table, 'DESCRIPTION').text = description
-    for name, value in [('filterID', FILTERS[band]), ('WavelengthUnit', 'Angstrom'),
+    for name, value in [('filterID', RESPONSES[band]), ('WavelengthUnit', 'Angstrom'),
                         ('DetectorType', '1'), ('ProfileReference', url),
                         ('Instrument', 'IRAC' if band.startswith('IRAC') else
                          'IRS' if band == 'IRS16' else band),

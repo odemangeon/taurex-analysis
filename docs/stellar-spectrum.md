@@ -55,17 +55,17 @@ np.savez('planets/MyPlanet/inputs/stellar_spectrum.npz',
          surface_flux_W_m2_um=surface_flux)
 ```
 
-where `wavelength_um` and `surface_flux` are the wavelength and surface flux arrays respectively, be careful to provide them in the correct units. 
+where `wavelength_um` and `surface_flux` are the wavelength and surface flux arrays respectively, be careful to provide them in the correct units (see above). 
 
 Create `stellar.json` following the structure provided above to provide the stellar parameters corresponding to the provided spectrum. You can also add a `stellar_source` entry to describe the source of these parameters and a `spectrum_source` entry to describe the origin of the provided spectrum and `spectrum_processing` to document its processing if relevant.
 Validate wavelength coverage, resolution and flux normalization before writing:
 
-Copy the full object into the `inputs/manifest.json`'s `stellar` entry. 
-If relevant, record source paths, URLs and SHA256 hashes of the source files used to generate the spectrum under `files` and describe your processing of those files under `spectrum_processing` or any other entry relevant entry like the  `phoenix_interpolation` entry does for the HD149026b example does.
+Copy the full content of `stellar.json` into the `inputs/manifest.json`'s `stellar` entry. 
+If relevant, also record source paths, URLs and SHA256 hashes of the source files used to generate the spectrum under `files` and describe your processing of those files under `spectrum_processing` or any other relevant entry like the  `phoenix_interpolation` entry does for the HD149026b example does.
 
 ## Use the prepare-stellar workflow.
 
-There is dedicated workflow to help you create the stellar spectrum and fill-in the `inputs/manifest.json` which is described in [prepare stellar workflow](prepare-stellar.md)
+There is a dedicated workflow to help you create the stellar spectrum and fill-in the `inputs/manifest.json` which is described in [prepare stellar workflow](prepare-stellar.md)
 
 ## Validate and saved provenance for runs.
 

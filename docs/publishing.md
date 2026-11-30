@@ -1,7 +1,7 @@
 # Building and publishing documentation
 
 The site uses MkDocs, Markdown and the built-in search plugin. Building the docs
-requires no TauREx installation, opacity files, shared filters or retrieval data.
+requires no TauREx installation, opacity files, shared responses or retrieval data.
 
 ## Local preview
 

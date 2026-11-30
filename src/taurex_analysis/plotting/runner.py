@@ -14,7 +14,7 @@ def plot(source, output=None, config=None):
     Args:
         source: Directory containing analysis.json and posterior_predictions.npz.
         output: Destination directory; defaults to source/figures.
-        config: Optional plotting configuration with bandpass color overrides.
+        config: Optional plotting configuration with response color overrides.
     
     Returns:
         The figure output directory. Existing figures may be overwritten; scientific
@@ -39,10 +39,10 @@ def plot(source, output=None, config=None):
     backgrounds = dict(band_parents=band_parents, parent_responses=parent_responses,
                        parent_colors=resolve_colors(parent_names, config=config))
     plot_eclipse_sed(data['wavelength_um'],data['sed_quantiles'],meta['rows'],bands,
-        data['band_quantiles'],output/'eclipse_sed.png',model_responses=responses,note=note,bandpass_colors=colors, **backgrounds)
+        data['band_quantiles'],output/'eclipse_sed.png',model_responses=responses,note=note,response_colors=colors, **backgrounds)
     plot_surface_seds(data['wavelength_um'],data['flux_quantiles'],data['star_surface_flux'],output/'planet_star_sed.png',note=note)
     plot_brightness(data['wavelength_um'], data['tb_quantiles'], data['measurement_tb'], data['bands_meas_tb'].tolist(),
-        data['band_tb_quantiles'], data['bands'],output/'brightness_temperature.png', model_responses=responses, note=note, bandpass_colors=colors, **backgrounds)
+        data['band_tb_quantiles'], data['bands'],output/'brightness_temperature.png', model_responses=responses, note=note, response_colors=colors, **backgrounds)
     import corner
     fig=corner.corner(data['samples'],weights=data['weights'],labels=data['names'].tolist(),quantiles=[.16,.5,.84],show_titles=True)
     if note: fig.suptitle(note)
