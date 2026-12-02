@@ -74,6 +74,7 @@ def main(argv=None):
     code = list(Path(__file__).parents[1].rglob('*.py'))
     identity = dict(results=str(source), bands=bands, prior_draws=args.prior_draws, seed=args.seed,
                     priors=priors, config=config, physical_inputs=checked,
+                    measurement_validation=provenance.get('measurement_validation'),
                     sources={str(p): sha256(p) for p in [source/'posterior.npz', source/'provenance.json', source/'summary.json']},
                     code={str(p): sha256(p) for p in code})
     fingerprint = json.dumps(identity, sort_keys=True)

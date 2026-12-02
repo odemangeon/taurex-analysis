@@ -54,7 +54,7 @@ class PhotometryContext:
                 lo, hi = float(b['lower_um']), float(b['upper_um'])
                 if not (wl[0] <= lo < hi <= wl[-1]):
                     raise ValueError(f"Invalid or uncovered bin boundaries: {b['band']}")
-                if not lo < selected[b['band']]['wavelength_um'] < hi:
+                if any(not lo < row['wavelength_um'] < hi for row in rows if row['band'] == b['band']):
                     raise ValueError(f"Measurement wavelength outside bin: {b['band']}")
                 grid = np.r_[lo, wl[(wl > lo) & (wl < hi)], hi]
                 # Integrate strictly between exact edges; padding with zero would

@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 from taurex_analysis.config import resolve
 from .io import load_posterior
-from .provenance import verify
+from .provenance import verify, sha256
+from taurex_analysis.data.measurements import identify_measurements, verify_measurements
 
 
 def legacy_config(source, provenance, summary):
@@ -45,8 +46,7 @@ def load_run(source, *, verify_inputs=True):
     if (source/'experiment.json').exists():
         config = resolve(json.loads((source/'experiment.json').read_text()), source)
         rows = json.loads((source/'observations.json').read_text())
-        if verify_inputs:
-            verify(provenance['physical_inputs'])
+        physical = provenance['physical_inputs']
         verify({str(source/Path(p).name): h for p,h in provenance.get('artifacts', {}).items()})
     else:
         summary = json.loads((source/'summary.json').read_text())
@@ -54,9 +54,16 @@ def load_run(source, *, verify_inputs=True):
         physical = {p:h for p,h in provenance['sha256'].items()
             if Path(p).suffix in ('.h5','.hdf5','.cia','.dat') or Path(p).parent.name == 'responses'
             or Path(p).name in ('system.json','manifest.json','stellar_spectrum.npz','measurements.csv')}
-        if verify_inputs:
-            verify(physical)
         config = legacy_config(source, provenance, summary)
+    rows = identify_measurements(rows)
+    if verify_inputs:
+        measurements = Path(config['measurements']).resolve()
+        verify({p: h for p, h in physical.items() if Path(p).resolve() != measurements})
+        verify_measurements(measurements, rows)
+        recorded = next((h for p, h in physical.items() if Path(p).resolve() == measurements), None)
+        provenance = dict(provenance, measurement_validation=dict(
+            path=str(measurements), saved_sha256=recorded, current_sha256=sha256(measurements),
+            matched_measurement_ids=[row['measurement_id'] for row in rows]))
     posterior = load_posterior(source)
     if set(posterior['names']) != set(config['priors']):
         raise ValueError('Saved parameter names differ from configured priors')

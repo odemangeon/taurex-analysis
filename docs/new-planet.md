@@ -62,17 +62,40 @@ The stellar spectrum must cover all registered responses.
 `measurements.csv` uses this format (illustrative values only):
 
 ```csv
-band,wavelength_um,depth_ppm,sigma_ppm,enabled,reference,group
-IRAC1,3.6,400,30,true,Your measurement source,IRAC
-IRAC2,4.5,340,60,true,Your measurement source,IRAC
+measurement_id,band,wavelength_um,depth_ppm,sigma_ppm,enabled,reference,group
+IRAC1,IRAC1,3.6,400,30,true,Your measurement source,IRAC
+IRAC2,IRAC2,4.5,340,60,true,Your measurement source,IRAC
 ```
 
-The first four columns are required; `enabled`, `reference` and `group` are
-optional. Use unique band names, positive wavelengths and uncertainties, and
-finite depths. Depths and their one-sigma uncertainties are in ppm.
+The first four columns are required; `measurement_id`, `enabled`, `reference`
+and `group` are optional. 
+A missing or blank `measurement_id` defaults to the band name. 
+Measurement IDs must be unique across the catalog. 
+Use positive wavelengths and uncertainties, and finite depths. Depths and their one-sigma uncertainties are in ppm.
 The likelihood assumes independent Gaussian errors.
 
-An experiment's `selection` matches a row's `band` or its `group`. 
+To fit multiple independent observations in one band, give each a measurement ID:
+
+```csv
+measurement_id,band,wavelength_um,depth_ppm,sigma_ppm,group
+IRAC1_visit1,IRAC1,3.6,400,30,IRAC
+IRAC1_visit2,IRAC1,3.6,420,40,IRAC
+```
+
+Both rows use the same band response and model prediction, with a separate
+likelihood contribution for each observation and its uncertainty.
+
+An experiment's `selection` matches a row's `measurement_id`, `band`, or `group`.
+Selecting a band includes all its observations; selecting an ID includes that
+observation (and any other rows matching that selector as a band or group).
+
+When loading a saved run, postprocessing checks the observations saved in
+`observations.json` against the current catalog by measurement ID (falling back
+to band names if not provided). Their band, wavelength, depth, and uncertainty
+must match. Extra observations, row order, numeric formatting, and changes to
+`enabled`, `reference`, or `group` are allowed. Saved observations remain the
+inputs for postprocessing. postprocessing records the measurement validation and current catalog hash.
+
 An explicit selection takes precedence over the catalog's `enabled` flag. For photometry, `band: IRAC1` maps to manifest entry `responses.IRAC1` and bundle file `IRAC1.csv`.
 
 If the experiments includes spectroscopic observations (like observations from JWST NIRCam for example), you need to create a CSV file that describes the bondaries of the spectral bins and the parent instrumental response. Create a file with columns `band,parent_response,lower_um,upper_um`. Here is an example
