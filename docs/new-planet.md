@@ -102,13 +102,16 @@ This is just a fragment of the manifest (`inputs/manifest.json`).
 
 ## 4. Create or select the instrument responses bundle
 
-Choose an existing bundle, or create one following [instruments library](responses.md).
-Then you need to egister the required photometric bands or spectral parent responses:
+Choose an [existing bundle](response-catalog.md), or create one following [instruments library](responses.md).
+
+### Validation and manifest update
+
+Then you need to register the required photometric bands or spectral parent responses:
 
 ```bash
 python -m taurex_analysis prepare-responses planets/MyPlanet/inputs \
-  --library resources/responses/responses-4524334a20052a2c \
-  --bands IRAC1 IRAC2
+  --library resources/responses/responses-d481bfb849fbaf50/ \
+  --bands IRAC1 IRAC2 CHEOPS TESS
 ```
 
 This validates the bundle hashes, response CSVs and response conventions, then copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. 
@@ -116,10 +119,22 @@ Existing response entries remain and must also match this bundle; remove unwante
 
 Use exact response names here (not measurement groups, see measurements file section below). 
 This command does not download or generate curves and does not copy the bundle into the planet folder.
-Missing responses are errors. Include bands you intend to predict as well as those you fit.
+Missing responses are errors. 
+Include bands you intend to predict as well as those you fit.
 The stellar spectrum must cover all registered responses.
 
-## 5. Configure the retrieval and analysis
+### Bundle selection for the experiment
+
+You also need to provide the path to the selected bundle in the experiment's file:
+```json
+{
+  "responses_path": "../../../resources/responses/responses-d481bfb849fbaf50"
+}
+```
+
+This is just a fragment of the experiment files ('experiments/retrieval.json')
+
+## 5. Configure the retrieval
 
 Copy the example experiment as a starting point:
 
@@ -136,21 +151,30 @@ Only parameters listed in `priors` are fitted. In particular, replace the exampl
 For an atmospheric model, configure the temperature profile, chemistry, planet mass/radius and absorbers as described in [configuration](configuration.md) and [temperature parameters](parameters.md).
 Supply TauREx planet settings in `model.settings.planet`; stellar metadata does not contain planetary parameters. Obtain and configure [opacity data](external-data.md).
 
+## 6. Configure the band predicted during post-processing
+
 Optionally create `analyses/default.json`, for example:
 
 ```json
 {
-  "bands": [],
-  "posterior_draws": 200,
+  "bands": ["CHEOPS", "TESS"],
+  "posterior_draws": 0,
   "wavelength_um": [0.3, 25, 2000]
 }
 ```
 
-`bands` adds predictions to fitted bands; register their responses first.
-Choose a wavelength range covered by your stellar spectrum. 
-Atmospheric models use their native spectral grid. See [plot configuration](plotting.md) for optional plot settings.
+`bands`: Adds prediction bands to the fitted bands. No measured eclipse depth in these bands is required at this point. Their responses must have already been registered during the [response bundle selection](new-planet.md#validation-and-manifest-update).
+You can only select bands covered by your stellar spectrum. 
 
-## 6. Check, retrieve and inspect
+`posterior_draws`: `0` uses all positive-weight posterior samples. A positive number limits evaluations through resampling.
+
+`wavelength_um`: 	Sets the blackbody spectral grid: minimum, maximum, and number of points. Atmospheric models use their native grid.
+
+## 7. Configure the plots
+
+See [plot configuration](plotting.md) for optional plot settings.
+
+## 8. Check, retrieve and inspect
 
 ```bash
 python -m taurex_analysis retrieve planets/MyPlanet/experiments/retrieval.json \
