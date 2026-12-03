@@ -66,7 +66,68 @@ def plot_posterior(ax, position, values, weights, color, style):
     ax.plot(grid, ridge, color=color, lw=1.4, zorder=4)
 
 
-def plot_comparison(config, predictions, references, style, output, *, posteriors=None):
+def observation_extent(observations, band):
+    """Return all observed endpoints without imposing nonnegative support."""
+    values = []
+    for obs in observations:
+        if obs['band'] != band:
+            continue
+        if obs['kind'] == 'measurement':
+            values.extend([obs['depth'] - obs['level']*obs['sigma'],
+                           obs['depth'] + obs['level']*obs['sigma']])
+        elif obs['kind'] == 'interval':
+            values.extend([obs['lower'], obs['upper']])
+        else:
+            values.append(obs['depth'])
+    return values
+
+
+def plot_observations(ax, observations, band, style):
+    """Overlay measured constraints distinctly from model reference shading."""
+    color = style.get('observation_color', '#7B3294')
+    handles, center_drawn = [], False
+    selected = sorted((o for o in observations if o['band'] == band),
+                      key=lambda o: o['probability'], reverse=True)
+    for obs in selected:
+        kind = obs['kind']
+        coverage = f"{100*obs['probability']:g}%"
+        if kind in ('measurement', 'interval'):
+            if kind == 'measurement':
+                low, high = obs['depth']-obs['level']*obs['sigma'], obs['depth']+obs['level']*obs['sigma']
+                meaning = obs['label']
+            else:
+                low, high = obs['lower'], obs['upper']
+                meaning = f"{coverage} {obs['interval_type']} interval"
+            ax.axvspan(low, high, facecolor=color, alpha=.12, zorder=0)
+            ax.axvline(low, color=color, ls=':', lw=.8)
+            ax.axvline(high, color=color, ls=':', lw=.8)
+            if not center_drawn:
+                ax.axvline(obs['depth'], color=color, ls='-.', lw=1.5)
+                center_drawn = True
+            label = f'{band}: observed {meaning}'
+        else:
+            meaning = 'HPD upper endpoint' if kind == 'hpd_upper_endpoint' else 'upper limit'
+            ax.axvline(obs['depth'], color=color, ls='-.', lw=1.5)
+            # HPD enclosed mass does not define a one-sided upper limit.
+            if kind == 'upper_limit':
+                ax.plot(obs['depth'], .92, marker='<', color=color,
+                        transform=ax.get_xaxis_transform())
+            label = f'{band}: observed {coverage} {meaning}'
+        handles.append(Line2D([], [], color=color, ls='-.', label=label))
+    return handles
+
+
+def include_observations(ax, observations, band, style):
+    """Extend automatic view limits to include observed intervals and bounds."""
+    values = observation_extent(observations, band)
+    if values and band not in style.get('xlim', {}):
+        low, high = ax.get_xlim()
+        lower, upper = min(low, min(values)), max(high, max(values))
+        padding = .03 * (upper-lower) if upper > lower else 1.
+        ax.set_xlim(lower-padding, upper+padding)
+
+
+def plot_comparison(config, predictions, references, style, output, *, posteriors=None, observations=()):
     """Render eclipse intervals or posterior distributions grouped by dataset.
 
     Args:
@@ -75,6 +136,7 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
         references: Mapping band to a dictionary with percentile values and label.
         style: Display mode, layout, colors, dimensions, and other plotting options.
         output: Existing pathlib.Path directory in which to save figures.
+        observations: Optional normalized observed eclipse constraints.
         posteriors: Optional mapping (dataset, model, band) to (depths, weights);
             required when display is posterior.
 
@@ -93,7 +155,7 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
     if layout not in ('ridges', 'overlay'):
         raise ValueError('posterior_layout must be ridges or overlay')
     if mode == 'posterior' and layout == 'overlay':
-        return plot_posterior_overlay(config, predictions, references, style, output, posteriors)
+        return plot_posterior_overlay(config, predictions, references, style, output, posteriors, observations)
     groups = config['datasets']
     ids = list(dict.fromkeys(m['model'] for g in groups for m in g['models']))
     settings = style.get('models', {})
@@ -141,7 +203,7 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
                 ax.axhline(boundary - .5 + style.get('group_gap', 1.) / 2, color='.88', lw=.8)
             ax.set_yticks(centers, [g['name'] for g in groups])
             ax.set_ylim(rows[-1][0] + .7, -.85)
-            ax.set_xlabel('Predicted eclipse depth (ppm)')
+            ax.set_xlabel('Eclipse depth (ppm)' if observations else 'Predicted eclipse depth (ppm)')
             ax.set_title(style.get('title', 'Eclipse predictions') + f' — {band}')
             if band in style.get('xlim', {}):
                 ax.set_xlim(style['xlim'][band])
@@ -153,6 +215,8 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
                 upper = max(q[-1] for q in intervals)
                 padding = .08 * (upper-lower) if upper > lower else max(1., upper*.08)
                 ax.set_xlim(max(0, lower-padding), upper+padding)
+            handles.extend(plot_observations(ax, observations, band, style))
+            include_observations(ax, observations, band, style)
             ax.grid(axis='x', alpha=.18)
             ax.spines[['top', 'right', 'left']].set_visible(False)
             ax.tick_params(axis='y', length=0)
@@ -163,7 +227,7 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
             for panel, band in zip(axes[0], bands):
                 note = 'Weighted KDE; unit peak per curve'
                 if posterior_range == 'credible' and band not in style.get('xlim', {}):
-                    note += '; view spans 99.7% intervals'
+                    note += '; view spans 99.7% intervals and observations' if observations else '; view spans 99.7% intervals'
                 panel.text(.5, -.10, note, transform=panel.transAxes, ha='center', fontsize=9)
         fig.tight_layout()
         legend = fig.legend(handles=handles, loc='upper center',
@@ -178,7 +242,7 @@ def plot_comparison(config, predictions, references, style, output, *, posterior
         plt.close(fig)
 
 
-def plot_posterior_overlay(config, predictions, references, style, output, posteriors):
+def plot_posterior_overlay(config, predictions, references, style, output, posteriors, observations=()):
     """Overlay model posteriors within one panel per dataset and band.
 
     Args:
@@ -251,9 +315,12 @@ def plot_posterior_overlay(config, predictions, references, style, output, poste
                     lower, upper = min(q[0] for q in intervals), max(q[-1] for q in intervals)
                     padding = .08*(upper-lower) if upper > lower else max(1., upper*.08)
                     ax.set_xlim(max(0, lower-padding), upper+padding)
+                observed_handles = plot_observations(ax, observations, band, style)
+                if row == 0:
+                    handles.extend(observed_handles)
                 ax.set_ylim(0, 1.07)
                 if row == len(groups)-1:
-                    ax.set_xlabel('Predicted eclipse depth (ppm)')
+                    ax.set_xlabel('Eclipse depth (ppm)' if observations else 'Predicted eclipse depth (ppm)')
                 if row == 0:
                     ax.set_title(style.get('title', 'Eclipse predictions') + f' — {band}')
                 if column == 0:
@@ -263,6 +330,8 @@ def plot_posterior_overlay(config, predictions, references, style, output, poste
                 ax.spines[['top', 'right', 'left']].set_visible(False)
                 ax.tick_params(axis='y', length=0)
                 ax.grid(alpha=.18)
+        for band, ax in zip(bands, axes[0]):
+            include_observations(ax, observations, band, style)
         fig.supxlabel('Relative density: each curve scaled to unit peak', fontsize=10)
         fig.tight_layout()
         legend = fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, 0),

@@ -209,30 +209,13 @@ Outputs include PNG/PDF figures, interval summaries, prediction samples, and
 provenance. See [predictive comparison details](docs/comparisons.md#prior-and-posterior-thermal-predictions)
 for inputs, display options, checkpointing, and statistical interpretation.
 
-### Optical eclipse and conditional albedo comparison
-
-`compare-optical` compares saved CHEOPS/TESS thermal predictions across retrievals
-with observed eclipse constraints and converts the residuals into conditional
-geometric albedos. Albedos use fixed geometry and median thermal emission;
-thermal and geometry uncertainties are not marginalized.
-
-```bash
-python -m taurex_analysis compare-optical \
-  --plot-config MODEL_LIST.json --constraints CONSTRAINTS.csv \
-  --geometry GEOMETRY.json --output COMPARISON_DIRECTORY
-```
-
-The JSON selects result folders and model labels; the CSV supplies observations,
-and the geometry JSON supplies the conversion parameters. Outputs include
-PNG/PDF figures and thermal/albedo tables. `--thermal-only` omits observations
-and albedos. See [optical comparison details](docs/comparisons.md#optical-eclipse-and-conditional-albedo-comparison)
-for full input formats, options, outputs, and interpretation.
-
-### Eclipse predictions grouped by dataset
+### Eclipse predictions comparison
 
 `compare-eclipse-predictions` plots saved eclipse predictions in ppm, grouped by
 retrieval dataset, with median dots, 68%/99.7% interval bars, and optional vertical
-reference shading. It uses no observed optical eclipse depths.
+reference shading. Add `--constraints CONSTRAINTS.csv` or configure
+`observational_constraints` to overlay measured eclipse intervals and endpoints
+in any layout, including posterior distributions.
 
 ```bash
 python -m taurex_analysis compare-eclipse-predictions \
@@ -271,6 +254,27 @@ available, otherwise the 99.7% HPD upper endpoint itself; these ratios are not
 significance measures. Use `--no-plots` for tables only. See
 [statistics and heatmap details](docs/comparisons.md#quantifying-eclipse-prediction-differences)
 for definitions, normalization rules, configuration, and missing-value handling.
+
+### Conditional geometric albedo comparison
+
+`compare-ag` compares geometric albedos inferred from measured eclipse depths
+minus saved thermal predictions, using the same dataset/model configuration and
+colors as `compare-eclipse-predictions`. It replaces `compare-optical`.
+Albedos use fixed geometry and median thermal emission; thermal and geometry
+uncertainties are not marginalized. Negative inferred values are retained.
+
+```bash
+python -m taurex_analysis compare-ag \
+  --config COMPARISON.json --plot-config STYLE.json \
+  --constraints CONSTRAINTS.csv --geometry GEOMETRY.json \
+  --assume-thermal-only --output COMPARISON_DIRECTORY
+```
+
+Outputs include albedo-only PNG/PDF figures, conditional albedo tables, and
+provenance. Observation and geometry paths can also be supplied in the shared
+input JSON, with `prediction_component: "thermal"` replacing the explicit flag.
+See [albedo comparison details](docs/comparisons.md#conditional-geometric-albedo-comparison)
+for input formats, outputs, and interpretation.
 
 ## Adding a sampler or chemistry solver
 

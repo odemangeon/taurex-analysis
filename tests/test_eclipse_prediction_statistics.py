@@ -91,7 +91,7 @@ def test_cli_exports_and_heatmaps(tmp_path, monkeypatch):
         write_band_predictions(folder, ['B'], values[:, None], weights)
         entry['results'] = entry['model']
     config['datasets'].append(dict(name='Sparse dataset', models=[dict(model='ref', results='ref')]))
-    config['comparison_statistics'] = dict(observational_constraints='constraints.csv')
+    config['observational_constraints'] = 'constraints.csv'
     path = tmp_path/'config.json'
     path.write_text(json.dumps(config))
     write_constraints(tmp_path/'constraints.csv')

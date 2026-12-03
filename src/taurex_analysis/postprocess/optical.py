@@ -1,9 +1,7 @@
-import json
 import csv
 import math
 from statistics import NormalDist
 import numpy as np
-BANDS=("CHEOPS","TESS")
 
 def number(value, name, positive=False):
     try:
@@ -14,15 +12,18 @@ def number(value, name, positive=False):
         raise ValueError(f'{name}: expected a finite {"positive " if positive else ""}value')
     return result
 
-def read_constraints(path):
+def read_constraints(path, bands=None):
+    """Read constraints for selected bands (or all supplied bands)."""
     with path.open(newline='') as handle:
         rows = list(csv.DictReader(handle))
     if not rows:
         raise ValueError('Optical constraints file is empty')
+    selected = set(bands) if bands is not None else {r['band'] for r in rows}
+    rows = [r for r in rows if r['band'] in selected]
     output = []
     for row in rows:
         band, kind = row['band'], row['kind']
-        if band not in BANDS or kind not in ('measurement', 'interval', 'upper_limit', 'hpd_upper_endpoint'):
+        if not band.strip() or kind not in ('measurement', 'interval', 'upper_limit', 'hpd_upper_endpoint'):
             raise ValueError(f'Unknown band/kind: {band}/{kind}')
         value = number(row['depth_ppm'], f'{band} {kind} depth_ppm')
         if kind == 'measurement':
@@ -51,7 +52,7 @@ def read_constraints(path):
                                level=None, probability=probability,
                                label=row['label'] or f'{100*probability:.3f}%', reference=row['reference'],
                                interval_type='HPD' if kind == 'hpd_upper_endpoint' else 'one-sided'))
-    for band in BANDS:
+    for band in selected:
         original = [r for r in rows if r['band'] == band]
         if not original:
             raise ValueError(f'Missing constraints for {band}')

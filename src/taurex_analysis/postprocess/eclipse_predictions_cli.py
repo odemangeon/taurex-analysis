@@ -137,6 +137,28 @@ def read_posteriors(path, config):
     return posteriors, inputs
 
 
+def read_observations(path, config, override=None, *, required=False):
+    """Resolve shared observation inputs relative to config, or a CLI override."""
+    from .optical import read_constraints
+    source = override
+    if source is None and config.get('observational_constraints'):
+        source = Path(path).resolve().parent / Path(config['observational_constraints']).expanduser()
+    if source is None:
+        if required:
+            raise ValueError('Supply --constraints or observational_constraints in the config')
+        return [], []
+    source = Path(source).resolve()
+    observations = read_constraints(source)
+    selected = [r for r in observations if r['band'] in config['bands']]
+    if required:
+        missing = set(config['bands']) - {r['band'] for r in selected}
+        if missing:
+            raise ValueError(f'Missing constraints for {sorted(missing)}')
+    elif not selected:
+        raise ValueError('No observational constraints match the selected bands')
+    return selected, [source]
+
+
 def main(argv=None):
     """Run the eclipse prediction comparison command and write figures and summaries.
 
@@ -149,9 +171,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, required=True, help='Dataset/result/band/reference JSON')
     parser.add_argument('--plot-config', type=Path, help='Optional model colors and layout JSON')
+    parser.add_argument('--constraints', type=Path, help='Observed eclipse constraints CSV; overrides config')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     config, predictions, references, inputs = read_comparison(args.config)
+    observations, observation_inputs = read_observations(args.config, config, args.constraints)
+    inputs.extend(observation_inputs)
     style = json.loads(args.plot_config.read_text()) if args.plot_config else {}
     if args.plot_config:
         inputs.append(args.plot_config)
@@ -164,13 +189,13 @@ def main(argv=None):
         inputs.extend(posterior_inputs)
     from taurex_analysis.plotting.eclipse_predictions import plot_comparison
     args.output.mkdir(parents=True, exist_ok=True)
-    plot_comparison(config, predictions, references, style, args.output, posteriors=posteriors)
+    plot_comparison(config, predictions, references, style, args.output, posteriors=posteriors, observations=observations)
     with (args.output / 'eclipse_predictions.csv').open('w', newline='') as handle:
         writer = csv.writer(handle)
         writer.writerow(['dataset', 'model', 'band', *KEYS])
         for key, values in predictions.items():
             writer.writerow([*key, *values])
-    provenance = dict(display=mode, posterior_method=('Weighted Gaussian KDE, Scott bandwidth times kde_bandwidth; '
+    provenance = dict(observations=observations, display=mode, posterior_method=('Weighted Gaussian KDE, Scott bandwidth times kde_bandwidth; '
                       'reflection at zero; unit peak per curve' if mode == 'posterior' else None), config=config, plot_config=style, references=references,
                       intervals='Equal-tailed 68% (p16–p84) and 99.7% (p0.15–p99.85)',
                       inputs={str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs})

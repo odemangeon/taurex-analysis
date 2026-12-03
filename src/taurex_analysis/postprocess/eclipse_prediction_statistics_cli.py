@@ -42,7 +42,7 @@ def main(argv=None):
     inputs.extend(posterior_inputs)
     constraints = args.constraints
     if constraints is None:
-        configured = config.get('comparison_statistics', {}).get('observational_constraints')
+        configured = config.get('observational_constraints')
         if configured:
             constraints = args.config.resolve().parent / Path(configured).expanduser()
     if constraints is not None:

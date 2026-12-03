@@ -1,9 +1,9 @@
 # Comparisons
 
 Choose `predictive` to compare a single retrieval’s prior and posterior thermal
-depth distributions, `compare-optical` to compare retrieval predictions with
-optical observations and infer conditional albedos, or `compare-eclipse-predictions` to
-compare eclipse predictions grouped by the datasets used in retrievals.
+depth distributions, `compare-ag` to compare conditional geometric albedos, or
+`compare-eclipse-predictions` to compare eclipse predictions and optional observed
+depths grouped by the datasets used in retrievals.
 
 ## Prior and posterior thermal predictions
 
@@ -53,41 +53,57 @@ distributions without added measurement noise. When evaluations fail, summaries
 are conditional on valid evaluations; the provenance reports rejected prior
 counts and posterior weight.
 
-## Optical eclipse and conditional albedo comparison
+## Conditional geometric albedo comparison
 
-`compare-optical` compares several retrievals' saved thermal predictions with
-observed optical eclipse constraints, then converts the residual eclipse depth
-into conditional geometric-albedo constraints. It reads `band_predictions.csv`
-from each configured result directory without rerunning retrievals or evaluating
-the forward model. This command currently uses the fixed CHEOPS and TESS bands.
+`compare-ag` converts observed eclipse constraints into geometric albedos for each
+retrieval dataset and model. It replaces `compare-optical`; eclipse-depth panels
+now belong to `compare-eclipse-predictions`. The old command, its thermal-only
+mode, and historical comparison/refresh entry points have been removed.
+
+Both commands read the same `--config` dataset/model/band selections and optional
+`--plot-config` model labels, colors, and layout. No retrieval or forward-model
+rerun is needed. Any saved band can be selected.
 
 ```bash
-python -m taurex_analysis compare-optical \
-  --plot-config planets/HD149026b/inputs/optical_plot_BB.json \
+python -m taurex_analysis compare-ag \
+  --config planets/HD149026b/inputs/eclipse_prediction_comparison.json \
+  --plot-config planets/HD149026b/plots/eclipse_prediction_comparison.json \
   --constraints planets/HD149026b/inputs/optical_constraints.csv \
   --geometry planets/HD149026b/inputs/optical_geometry.json \
-  --output analyses/HD149026b/optical_comparison_BB
+  --assume-thermal-only \
+  --output analyses/HD149026b/ag_comparison
 ```
 
-The `--plot-config` JSON contains an ordered `models` list. Each entry has a
-unique `label`, a `results` folder, and an optional `enabled` boolean (default:
-`true`). Result paths resolve relative to the JSON file; for modern runs, point
-them at the postprocessed `analysis/` directory. `--results DIR ...` can override
-the folders in enabled-model order. Model order determines the x-axis labels and
-automatic colors; this configuration does not use the eclipse prediction comparison's
-separate color/style schema. Each prediction CSV must contain CHEOPS and TESS
-medians and p16/p84 endpoints. Missing p0.15/p99.85 endpoints produce a warning
-and omit the corresponding 99.7% bars.
+The shared input JSON can also specify:
+
+```json
+{
+  "observational_constraints": "optical_constraints.csv",
+  "geometry": "optical_geometry.json",
+  "prediction_component": "thermal"
+}
+```
+
+Add these keys alongside `bands`, `datasets`, and optional `references`.
+Paths resolve relative to the input JSON. CLI `--constraints` and `--geometry`
+override the corresponding paths. `prediction_component: "thermal"` explicitly
+asserts that predictions exclude reflected light; alternatively pass
+`--assume-thermal-only`. A declared nonthermal component is rejected even with
+the flag. The albedo command requires constraints and valid geometry for every
+selected band. The eclipse plotting command can show bands without observations.
+
+### Observed constraints
 
 The constraints CSV supplies one observation per band, represented by a Gaussian
 `measurement`, explicit `interval` rows, `upper_limit` rows, or
 `hpd_upper_endpoint` rows. Gaussian measurements use `depth_ppm` and `sigma_ppm`;
 explicit intervals use a best `depth_ppm`, signed `delta_lower_ppm` and
 `delta_upper_ppm` offsets, and `probability`. Bounds use `depth_ppm` and
-`probability`. Labels and references describe the source and interval meaning.
-Multiple coverage levels must describe the same observation. The supplied
-HD149026b CSV demonstrates TESS intervals and a CHEOPS HPD upper endpoint;
-an HPD enclosed probability is not a percentile or a one-sided limit.
+`probability`. `label`, `reference`, and `interval_type` describe the source and
+interval meaning. Multiple coverage levels must describe the same observation.
+The supplied HD149026b CSV demonstrates TESS intervals and a CHEOPS HPD upper
+endpoint; HPD enclosed probability is not a percentile or a one-sided limit.
+Only bands selected in the comparison are displayed.
 
 The geometry JSON supplies `rp_over_a` directly, or `radius_ratio.value` and
 `a_over_rstar.value`. Geometry may be shared at the top level or specified per
@@ -97,19 +113,26 @@ circular orbit. It uses fixed geometry and the median thermal prediction:
 these are conditional constraints, not albedo posteriors marginalized over
 thermal and geometry uncertainty. Negative inferred values are retained.
 
-The figure has one row per band, with retrievals on the x-axis. The left column
-shows thermal medians and 68%/99.7% bars against observed eclipse intervals or
-bounds; the right column shows conditional albedo intervals or upper bounds.
-Shading on albedo limit markers indicates sensitivity to thermal p16–p84, not an
-additional marginalized credible interval. Add `--thermal-only` to omit observed
-constraints and albedo panels; `--constraints` and `--geometry` are then optional.
+Albedo figures have geometric albedo on the x-axis and retrievals grouped by
+dataset on the y-axis. Intervals retain supplied coverage and asymmetry. HPD upper
+endpoints and one-sided limits use left-pointing markers: open for 68% coverage
+(including Gaussian 1σ coverage up to 68.3%), filled for higher coverage such as
+99.7%. The legend uses the same fill styles and retains the distinction between
+HPD upper endpoints and one-sided limits.
+Faint bars around endpoint markers show sensitivity to thermal p16–p84, not
+an additional marginalized credible interval.
 
-Outputs include annotated `optical_comparison.png`/`.pdf` and simplified
-`optical_comparison_paper.png`/`.pdf`, plus `thermal_predictions.csv` and
-`provenance.json`. When optical constraints are included, the command also writes
-`albedo_constraints.csv` and `albedo_constraints.md`, including the thermal
-sensitivity of the converted upper endpoints. Historical comparison scripts
-remain available with their HD149026b defaults.
+Shared style keys include `models`, `width`, `height`, `dpi`, `group_gap`,
+`legend_columns`, and `combine_bands`. Albedo-specific `ag_xlim` maps band names
+to `[minimum, maximum]`, and `ag_title` sets the title. Eclipse `xlim`, `title`,
+reference shading, and posterior display settings are ignored by `compare-ag`.
+
+Outputs are `ag_comparison_BAND.png`/`.pdf`, or
+`ag_comparison_combined.png`/`.pdf` with `combine_bands: true`, plus
+`albedo_constraints.csv`, `albedo_constraints.md`, and `provenance.json`.
+Tables include dataset/model identifiers, observation semantics, thermal
+summaries, geometry, and endpoint sensitivity. Provenance records the thermal-only
+assumption and hashes of observation, geometry, prediction, config, and code inputs.
 
 ## Grouped eclipse predictions
 
@@ -121,7 +144,19 @@ thermal and reflected components.
 `compare-eclipse-predictions` renders one PNG and PDF per band, with predicted eclipse depth
 in ppm on the x-axis and retrievals grouped by dataset on the y-axis. Dots mark
 medians; thick and thin horizontal lines show equal-tailed 68% and 99.7%
-credible intervals. No observed optical eclipse depths are used.
+credible intervals. Add `--constraints CONSTRAINTS.csv` or the shared input
+`observational_constraints` path to overlay measured eclipse depths. Omit both
+for predictions alone. Observations use purple shading and dash-dot best-value
+or endpoint lines, distinct from gray model reference shading. Their labels
+preserve interval coverage and HPD/upper-limit semantics; HPD upper endpoints
+are not drawn as one-sided limits. Override the color with `observation_color`.
+
+Observed overlays work in interval, posterior ridge, and posterior overlay
+layouts, with separate or combined bands. Automatic axis limits include observed
+endpoints (including negative bounds); explicit `xlim` takes precedence.
+Gaussian measurements show 1σ, 2σ, and 3σ central intervals. Explicit intervals
+are plotted as supplied, without reconstructing observational density curves.
+The provenance records the selected observations and hashes the constraints CSV.
 
 ```bash
 PYTHONPATH=src python -m taurex_analysis compare-eclipse-predictions \
@@ -210,7 +245,7 @@ deviations and includes extra weighted sample-quantile locations to resolve narr
 `kde_points` controls the base grid resolution (integer, at least 64).
 
 By default, `posterior_range: "credible"` zooms each panel to the envelope of all
-configured 99.7% intervals (including its reference), with padding. This prevents
+configured 99.7% intervals (including its reference) and observed constraints, with padding. This prevents
 very distant, negligible-weight samples from hiding the main distributions.
 Every sample still enters the KDE; tails beyond the displayed limits are outside
 the view. Set `posterior_range: "full"` to show the full KDE grid, or use `xlim`
@@ -312,13 +347,14 @@ KDE or tail truncation. The implementation uses SciPy's weighted
 The input JSON may specify:
 
 ```json
-"comparison_statistics": {
+{
   "observational_constraints": "optical_constraints.csv"
 }
 ```
 
-This path resolves relative to the input JSON. `--constraints PATH` overrides it
-with a command-line path. For each band, the normalization rule is:
+Use the shared top-level `observational_constraints` key. Its path resolves
+relative to the input JSON. `--constraints PATH` overrides it with a command-line
+path. For each band, the normalization rule is:
 
 1. Use half the width of the **68% HPD interval**: `(upper - lower) / 2`.
    In the existing constraints CSV this is
