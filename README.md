@@ -193,9 +193,9 @@ remain compatibility tools; prefer the separate-output package command above.
 
 ## Comparisons
 
-### Prior and posterior thermal predictions
+### Prior and posterior eclipse distribution predictions
 
-`predictive` compares a retrieval's prior and weighted posterior thermal-depth
+`predictive` compares a retrieval's prior and weighted posterior eclipse-depth
 distributions, with one panel per band. It evaluates the saved model without
 rerunning the sampler; `--replot` redraws saved predictions without model evaluations.
 
