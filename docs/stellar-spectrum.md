@@ -3,7 +3,9 @@
 Both blackbody and atmospheric eclipse models need a stellar surface spectrum
 to convert planetary emission into a planet/star flux ratio. The retrieval automatically reads that spectrum from its configured `inputs/stellar_spectrum.npz`. The `experiments/retrieval.json` file define, via the entry `inputs`, the path to that `inputs` folder. There is no separate stellar-spectrum path setting.
 
-## Runtime files and units
+## Runtime files
+
+### The stellar_spectrum.npz file
 
 The NPZ contains two one-dimensional arrays of equal length:
 
@@ -22,7 +24,12 @@ and all wavelengths requested by the model or post-processing. Interpolation
 is linear and extrapolation is rejected. Preserve enough spectral resolution
 for band integration to retain stellar absorption features.
 
-`stellar.json` records only the stellar parameters and their sources. 
+### The stellar.json file
+
+`stellar.json` records the stellar parameters, their sources, and optional
+persistent PHOENIX grid selections in `phoenix_grid` (`teff_K`, `logg_cgs`,
+`metallicity_dex`). Omitted axes are interpolated at the measured parameters.
+See [grid selection](prepare-stellar.md#pin-selected-axes-to-grid-values).
 For example, the reference HD149026b setup uses these fields (additional source notes are allowed):
 
 ```json

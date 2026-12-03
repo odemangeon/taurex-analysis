@@ -126,8 +126,8 @@ def write_photon_response(path, files, source, url, band, data, description,
         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
-def download(url, path):
-    if not path.exists():
+def download(url, path, *, force=False):
+    if force or not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading {url}", flush=True)
         with urlopen(url, timeout=90) as response:

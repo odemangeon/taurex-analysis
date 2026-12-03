@@ -33,6 +33,14 @@ def main(argv=None):
     plot.add_argument('--config',type=Path,help='Plotting settings JSON')
     stellar=commands.add_parser('prepare-stellar', help='Prepare the supported PHOENIX spectrum only')
     stellar.add_argument('inputs', type=Path)
+    stellar.add_argument('--force-download', action='store_true',
+                         help='Re-download the PHOENIX catalog and required source FITS files')
+    stellar.add_argument('--grid-teff', type=float, metavar='K',
+                         help='Pin Teff to an exact grid value; interpolate other unpinned axes')
+    stellar.add_argument('--grid-logg', type=float, metavar='DEX',
+                         help='Pin logg to an exact grid value')
+    stellar.add_argument('--grid-metallicity', type=float, metavar='DEX',
+                         help='Pin [M/H] to an exact grid value')
     responses=commands.add_parser('prepare-responses', help='Register responses from a published bundle')
     responses.add_argument('inputs', type=Path)
     responses.add_argument('--library', type=Path, required=True)
@@ -76,7 +84,9 @@ def main(argv=None):
         output=publish(args.inputs,args.library)
     elif args.command=='prepare-stellar':
         from .data.stellar import prepare_stellar
-        prepare_stellar(args.inputs)
+        prepare_stellar(args.inputs, force_download=args.force_download,
+                        grid_teff=args.grid_teff, grid_logg=args.grid_logg,
+                        grid_metallicity=args.grid_metallicity)
         output=args.inputs
     elif args.command=='prepare-responses':
         from .data.response_library import prepare_response_manifest

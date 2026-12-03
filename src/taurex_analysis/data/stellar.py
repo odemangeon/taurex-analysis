@@ -43,23 +43,64 @@ def read_catalog(path):
     return points
 
 
-def prepare_stellar(root):
+def select_axis(values, target, fixed, label):
+    """Report nearby available nodes, then interpolate or select an exact node."""
+    values = np.unique(list(values))
+    below = values[values <= target]
+    above = values[values >= target]
+    nearby = sorted(set(([float(below[-1])] if len(below) else []) +
+                        ([float(above[0])] if len(above) else [])))
+    print(f'{label}: target={target:g}; nearest available bounding points: '
+          + (', '.join(f'{v:g}' for v in nearby) or 'none'), flush=True)
+    if fixed is not None:
+        if not np.isfinite(fixed) or fixed not in values:
+            raise ValueError(f'Pinned {label}={fixed:g} is not an available exact grid point')
+        selected = [(float(fixed), 1.0)]
+    else:
+        selected = bracket(values, target, label)
+    print('  ' + ('Pinned' if fixed is not None else 'Selected') + ': '
+          + ', '.join(f'{v:g} (weight {w:g})' for v, w in selected), flush=True)
+    return selected
+
+
+def prepare_stellar(root, *, force_download=False, grid_teff=None,
+                    grid_logg=None, grid_metallicity=None):
     """Interpolate PHOENIX in Teff, logg and metallicity for an inputs directory.
 
     Read stellar.json and cache the catalog/source FITS under root/phoenix.
     Preserve unrelated manifest entries; replace runtime outputs only after
     all selected spectra pass validation. stellar_metallicity_dex is the
-    required metallicity interpolation target.
+    required metallicity interpolation target. Optional grid_* values pin axes
+    to exact available nodes without modifying the original stellar parameters,
+    overriding corresponding persistent phoenix_grid settings in stellar.json.
     """
     from .preparation import download
 
     root = Path(root)
     config = json.loads((root / 'stellar.json').read_text())
+    pins = config.get('phoenix_grid', {})
+    if not isinstance(pins, dict):
+        raise ValueError('phoenix_grid must be an object')
+    unknown = set(pins) - {'teff_K', 'logg_cgs', 'metallicity_dex'}
+    if unknown:
+        raise ValueError(f'Unknown phoenix_grid settings: {", ".join(sorted(unknown))}')
+    for key, value in pins.items():
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not np.isfinite(value)):
+            raise ValueError(f'phoenix_grid.{key} must be a finite number; '
+                             'omit the key to interpolate that axis')
+    grid_teff = pins.get('teff_K') if grid_teff is None else grid_teff
+    grid_logg = pins.get('logg_cgs') if grid_logg is None else grid_logg
+    grid_metallicity = pins.get('metallicity_dex') if grid_metallicity is None else grid_metallicity
     t = float(config['stellar_teff_K'])
     g = float(config['stellar_logg_cgs'])
     z = float(config['stellar_metallicity_dex'])
     if not np.isfinite([t, g, z]).all():
         raise ValueError('Stellar temperature, logg and metallicity must be finite')
+    print(f'Stellar target: Teff={t:g} K, logg={g:g}, [M/H]={z:g}', flush=True)
+    effective = dict(temperature_K=t if grid_teff is None else grid_teff,
+                     logg_cgs=g if grid_logg is None else grid_logg,
+                     metallicity_dex=z if grid_metallicity is None else grid_metallicity)
     manifest_path = root / 'manifest.json'
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     cache = root / 'phoenix'
@@ -68,16 +109,17 @@ def prepare_stellar(root):
 
     def source(relative):
         path = cache / relative
-        records[str(path.relative_to(root))] = download(BASE_URL + relative, path)
+        records[str(path.relative_to(root))] = download(BASE_URL + relative, path,
+                                                      force=force_download)
         return path
 
     catalog_path = source('catalog.fits')
     points = read_catalog(catalog_path)
-    metals = bracket([p[1] for p in points], z, 'metallicity [M/H]')
+    metals = select_axis([p[1] for p in points], z, grid_metallicity, 'metallicity [M/H]')
     # A rectangular cell avoids changing interpolation rules between planes.
     temperatures = set.intersection(*[{p[0] for p in points if p[1] == m}
                                      for m, _ in metals])
-    temps = bracket(list(temperatures), t, 'Teff (K) at selected metallicities')
+    temps = select_axis(temperatures, t, grid_teff, 'Teff (K) at selected metallicities')
     # Inspect actual gravity columns: catalog entries can denote zero-filled models.
     spectra = {}
     grids = {}
@@ -102,7 +144,8 @@ def prepare_stellar(root):
                     spectra[(temp, metal, gravity)] = (wl.copy(), flux.copy())
         grids[(temp, metal)] = valid
     common_gravities = set.intersection(*(set(v) for v in grids.values()))
-    gravities = bracket(list(common_gravities), g, 'logg at selected temperature/metallicity corners')
+    gravities = select_axis(common_gravities, g, grid_logg,
+                           'logg at selected temperature/metallicity corners')
     corners = []
     arrays = []
     for (temp, wt), (metal, wz), (gravity, wg) in product(temps, metals, gravities):
@@ -141,6 +184,10 @@ def prepare_stellar(root):
     manifest['phoenix_interpolation'] = dict(
         method='linear surface flux in Teff, logg and [M/H]; no extrapolation',
         target=dict(temperature_K=t, logg_cgs=g, metallicity_dex=z),
+        effective_target=effective,
+        pinned_grid={key: value for key, value in
+                     [('temperature_K', grid_teff), ('logg_cgs', grid_logg),
+                      ('metallicity_dex', grid_metallicity)] if value is not None},
         temperature_bracket_K=[v for v, _ in temps],
         logg_bracket=[v for v, _ in gravities],
         metallicity_bracket_dex=[v for v, _ in metals],
@@ -150,5 +197,6 @@ def prepare_stellar(root):
     np.savez(temp_path, wavelength_um=wavelength, surface_flux_W_m2_um=flux)
     temp_path.replace(root / 'stellar_spectrum.npz')
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
-    print(f'Stellar spectrum ready: Teff={t:g} K, logg={g:g}, [M/H]={z:g}; '
+    print(f'Stellar spectrum ready: Teff={effective["temperature_K"]:g} K, '
+          f'logg={effective["logg_cgs"]:g}, [M/H]={effective["metallicity_dex"]:g}; '
           f'{len(corners)} corners; {lo:g}–{hi:g} microns.')

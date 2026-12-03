@@ -5,7 +5,7 @@ Teff, logg and metallicity.
 
 ## Configure the stellar parameters
 
-You need to create or edit the planet's [`inputs/stellar.json`](stellar-spectrum.md) to define the stellar parameters.
+You need to create or edit the planet's [`inputs/stellar.json`](stellar-spectrum.md#the-stellar_spectrumnpz-file) to define the stellar parameters.
 
 ## Run the command
 
@@ -21,6 +21,66 @@ stellar entries in `manifest.json`, preserving other unrelated entries.
 This command uses the PHOENIX spectra grid and interpolate over it to produce a spectrum of the specified stellar parameters.
 
 ## Grid discovery and interpolation
+
+### Pin selected axes to grid values
+
+By default, all three axes are interpolated; an exact grid match automatically
+uses only that node on its axis. To explicitly select a grid value while keeping
+the measured target in `stellar.json`, add persistent settings there:
+
+```json
+{
+  "stellar_teff_K": 5799.0,
+  "stellar_logg_cgs": 4.29,
+  "stellar_metallicity_dex": 0.03,
+  "stellar_source": "TS3 values",
+  "phoenix_grid": {
+    "teff_K": 5800.0
+  }
+}
+```
+
+The optional `phoenix_grid` object accepts `teff_K`, `logg_cgs`, and
+`metallicity_dex`. Omit a key to interpolate that axis at the measured target;
+values must be finite numbers identifying exact available nodes. An omitted or
+empty object preserves the default behavior. Normal `prepare-stellar` runs
+reuse these settings automatically. Remove a key to stop pinning that axis.
+
+For temporary overrides, use any combination of:
+
+- `--grid-teff K`
+- `--grid-logg DEX`
+- `--grid-metallicity DEX`
+
+For example, adopt 5800 K while interpolating logg and metallicity:
+
+```bash
+python -m taurex_analysis prepare-stellar planets/WASP-95b/inputs --grid-teff 5800
+```
+
+To instead use solar metallicity while interpolating temperature and gravity:
+
+```bash
+python -m taurex_analysis prepare-stellar planets/WASP-95b/inputs --grid-metallicity 0
+```
+
+Pinned values must be exact available grid nodes; they are never rounded or
+extrapolated. Pinning all three axes selects one spectrum. Precedence per axis
+is **CLI option → `phoenix_grid` setting → measured target for interpolation**.
+CLI overrides apply only to the current invocation and do not edit the JSON.
+`stellar.json` and the manifest's `stellar` snapshot retain the original target.
+The manifest's `phoenix_interpolation` records `target`, `effective_target`, and
+`pinned_grid`, alongside the actual corners and weights.
+
+Stdout reports the original target and the nearest available point on either
+side of each target coordinate (one point for an exact match or outside the
+range), followed by the selected nodes and weights. Temperature availability is
+conditional on selected metallicities; gravity availability is common to the
+selected temperature/metallicity files and excludes missing or zero-filled
+columns. These diagnostics precede bolometric validation, so listed nodes can
+still fail that check. Pinning does not bypass validation.
+
+### Selection procedure
 
 The source is the [STScI PHOENIX archive](https://ssb.stsci.edu/trds/grid/phoenix/).
 Preparation reads its `catalog.fits`, whose entries associate temperature,
@@ -95,8 +155,15 @@ The outputs are:
   the local cache. Their URLs and SHA256 hashes are recorded in manifest `files`.
 
 Missing cache files are downloaded; existing files are reused. Once all needed
-files are cached, preparation can run offline. To deliberately refresh the grid,
-use a new inputs directory or remove the appropriate cache files before running.
+files are cached, preparation can run offline. To re-download the catalog and
+all source FITS files required for the selected stellar parameters, run:
+
+```bash
+python -m taurex_analysis prepare-stellar planets/MyPlanet/inputs --force-download
+```
+
+Each cached file is replaced only after its download completes. The usual
+validation still applies; a fresh download does not bypass bolometric checks.
 Old cached spectra can remain on disk, but obsolete `phoenix/` source records
 are removed from the active manifest when preparing a different target.
 
