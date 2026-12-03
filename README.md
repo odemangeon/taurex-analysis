@@ -44,8 +44,8 @@ To launch the 3 stage in one command
 ```bash
 python -m taurex_analysis run \
   planets/HD149026b/experiments/blackbody_fullSpitzer.json \
-  --analysis-config planets/HD149026b/analyses/default.json \
-  --plot-config planets/HD149026b/plots/default.json \
+  --analysis-config planets/HD149026b/analyses/analysis_config.json \
+  --plot-config planets/HD149026b/plots/plot_config.json \
   --output runs/HD149026b/blackbody_fullSpitzer/run01
 ```
 
