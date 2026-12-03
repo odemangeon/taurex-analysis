@@ -38,26 +38,7 @@ You need to prepare/create the stellar spectrum and fill in the associated stell
 You can do that manually or via a automatised workflow. The procedure to do so is described here: [input stellar spectrum](stellar-spectrum.md).
 Do not use the example's spectrum for an unrelated star.
 
-## 3. Create or select the instrument responses bundle
-
-Choose an existing bundle, or create one following [instruments library](responses.md).
-Then you need to egister the required photometric bands or spectral parent responses:
-
-```bash
-python -m taurex_analysis prepare-responses planets/MyPlanet/inputs \
-  --library resources/responses/responses-4524334a20052a2c \
-  --bands IRAC1 IRAC2
-```
-
-This validates the bundle hashes, response CSVs and response conventions, then copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. 
-Existing response entries remain and must also match this bundle; remove unwanted entries explicitly when changing the response set.
-
-Use exact response names here (not measurement groups, see measurements file section below). 
-This command does not download or generate curves and does not copy the bundle into the planet folder.
-Missing responses are errors. Include bands you intend to predict as well as those you fit.
-The stellar spectrum must cover all registered responses.
-
-## 4. Write the measurements file and spectral bin definitions
+## 3. Write the measurements file and spectral bin definitions
 
 `measurements.csv` uses this format (illustrative values only):
 
@@ -118,6 +99,25 @@ Finally, you need to include this file in the manifest with the following entry
 ```
 
 This is just a fragment of the manifest (`inputs/manifest.json`).
+
+## 4. Create or select the instrument responses bundle
+
+Choose an existing bundle, or create one following [instruments library](responses.md).
+Then you need to egister the required photometric bands or spectral parent responses:
+
+```bash
+python -m taurex_analysis prepare-responses planets/MyPlanet/inputs \
+  --library resources/responses/responses-4524334a20052a2c \
+  --bands IRAC1 IRAC2
+```
+
+This validates the bundle hashes, response CSVs and response conventions, then copies the selected entries from `library.json` (which is part of the bundle) into the `inputs/manifest.json`'s `responses` object. It preserves other manifest entries. 
+Existing response entries remain and must also match this bundle; remove unwanted entries explicitly when changing the response set.
+
+Use exact response names here (not measurement groups, see measurements file section below). 
+This command does not download or generate curves and does not copy the bundle into the planet folder.
+Missing responses are errors. Include bands you intend to predict as well as those you fit.
+The stellar spectrum must cover all registered responses.
 
 ## 5. Configure the retrieval and analysis
 
